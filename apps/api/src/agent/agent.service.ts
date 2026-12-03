@@ -14,7 +14,7 @@ import { getPlanDisplayName, getAutopilotCadences, resolveAutopilotCadence } fro
 // can't loop forever burning tokens. 6 is generous for "check analytics,
 // check inbox, propose 1-3 drafts, summarize."
 const MAX_TURNS = 6;
-const MODEL = 'claude-sonnet-4-5';
+const MODEL = process.env.AGENT_MODEL || 'claude-sonnet-5-5';
 // Autopilot windows: slightly under a day / a week so an hourly cron never skips a slot.
 const DAILY_WINDOW_MS = 20 * 3600 * 1000;
 const WEEKLY_WINDOW_MS = 6.5 * 24 * 3600 * 1000;

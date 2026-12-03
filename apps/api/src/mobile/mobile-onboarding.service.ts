@@ -15,7 +15,7 @@ import {
 import { SiteReadError, normalizeWebsite, readWebsite } from './site-reader';
 import type { SiteInfo } from './site-reader';
 
-const MODEL = 'claude-sonnet-4-5';
+const MODEL = process.env.AGENT_MODEL || 'claude-sonnet-5-5';
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 function str(v: unknown, max: number): string | null {

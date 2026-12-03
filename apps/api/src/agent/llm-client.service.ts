@@ -9,7 +9,7 @@ import { describeKeyError, looksLikeAnthropicKey } from './llm-client.util';
 
 // The model the agent runs on. The validation call uses the same one, so a key
 // that passes validation is known to be able to run the agent.
-const AGENT_MODEL = 'claude-sonnet-4-5';
+const AGENT_MODEL = process.env.AGENT_MODEL || 'claude-sonnet-5-5';
 
 export interface ResolvedLlm {
   client: Anthropic;

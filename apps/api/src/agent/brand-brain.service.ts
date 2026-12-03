@@ -9,7 +9,7 @@ import { LlmClientService } from './llm-client.service';
 // Marks memories written by the auto-seeder so a re-seed can replace only its
 // own output and never clobber memories a human added by hand.
 const AUTO_SOURCE = 'auto-seed:brand-brain';
-const MODEL = 'claude-sonnet-4-5';
+const MODEL = process.env.AGENT_MODEL || 'claude-sonnet-5-5';
 const VALID_KINDS = ['BRAND', 'AUDIENCE', 'WINNING_CONTENT', 'CAMPAIGN_LEARNING'] as const;
 
 /**
