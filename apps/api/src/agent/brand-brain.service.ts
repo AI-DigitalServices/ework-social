@@ -161,7 +161,7 @@ export class BrandBrainService {
     try {
       const message = await llm.client.messages.create({
         model: MODEL,
-        max_tokens: 1500,
+        max_tokens: 4096,
         messages: [{ role: 'user', content: prompt }],
       });
       const text = message.content[0]?.type === 'text' ? message.content[0].text : '';

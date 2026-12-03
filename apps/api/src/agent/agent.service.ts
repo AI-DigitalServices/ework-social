@@ -14,6 +14,10 @@ import { getPlanDisplayName, getAutopilotCadences, resolveAutopilotCadence } fro
 // can't loop forever burning tokens. 6 is generous for "check analytics,
 // check inbox, propose 1-3 drafts, summarize."
 const MAX_TURNS = 6;
+// Cost guards. Override on Railway without a deploy-time code change.
+const RUN_BUDGET_USD = Number(process.env.AGENT_RUN_BUDGET_USD) || 1.0; // one run stops starting new turns past this
+const DAILY_BUDGET_USD = Number(process.env.AGENT_DAILY_BUDGET_USD) || 5; // platform-key runs, all workspaces, rolling 24h
+const AGENT_EFFORT = process.env.AGENT_EFFORT || 'medium';
 const MODEL = process.env.AGENT_MODEL || 'claude-sonnet-5-5';
 // Autopilot windows: slightly under a day / a week so an hourly cron never skips a slot.
 const DAILY_WINDOW_MS = 20 * 3600 * 1000;
@@ -364,6 +368,17 @@ export class AgentService {
     // must still include the agent and bring-your-own-key.
     const llm = await this.llm.resolve(workspaceId, this.anthropic);
     if (llm.source === 'platform') {
+      const dayAgo = new Date(Date.now() - 24 * 60 * 60 * 1000);
+      const spent = await this.prisma.agentRun.aggregate({
+        _sum: { costUsd: true },
+        where: { createdAt: { gte: dayAgo }, NOT: { model: { contains: '(own key)' } } },
+      });
+      if ((spent._sum.costUsd || 0) >= DAILY_BUDGET_USD) {
+        this.logger.error(`Daily agent budget reached ($${DAILY_BUDGET_USD}). Platform-key run blocked.`);
+        throw new ForbiddenException(
+          'The AI agent is at capacity for today. Please try again tomorrow, or connect your own Claude key in Settings > Integrations.',
+        );
+      }
       await this.aiUsage.checkAndIncrement(workspaceId, 'AGENT_ACTION');
     } else {
       await this.llm.assertOwnKeyAllowed(workspaceId);
@@ -394,9 +409,15 @@ export class AgentService {
 
     try {
       for (let turn = 0; turn < MAX_TURNS; turn++) {
+        if (this.estimateCostUsd(tokensIn, tokensOut) >= RUN_BUDGET_USD) {
+          outcome = 'NEEDS_APPROVAL';
+          summary = summary || 'Run stopped early: it reached the per-run usage budget. Any drafts already created are saved in Scheduler > Drafts. Run it again to continue.';
+          break;
+        }
         const response = await llm.client.messages.create({
           model: MODEL,
           max_tokens: 8192,
+          ...({ output_config: { effort: AGENT_EFFORT } } as any),
           system,
           tools: toolDefs as any,
           messages,
@@ -529,8 +550,8 @@ export class AgentService {
 
   // Sonnet list pricing as of this build; update if Anthropic's pricing changes.
   private estimateCostUsd(tokensIn: number, tokensOut: number): number {
-    const inputCostPerM = 3;
-    const outputCostPerM = 15;
+    const inputCostPerM = 2; // Sonnet 5.5 list price per million tokens
+    const outputCostPerM = 10;
     return (tokensIn / 1_000_000) * inputCostPerM + (tokensOut / 1_000_000) * outputCostPerM;
   }
 }
