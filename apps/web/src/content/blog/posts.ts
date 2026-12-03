@@ -1340,7 +1340,7 @@ const allPosts: BlogPost[] = [
   <li><strong>Free trial (7 days):</strong> 5 social accounts, 50 posts a month, 1 workspace, basic CRM, watermark on posts.</li>
   <li><strong>Starter:</strong> 10 social accounts, 200 posts a month, CRM and pipeline, 30-day analytics, 20 AI captions and 25 AI replies a month, no watermark.</li>
   <li><strong>Growth:</strong> 30 social accounts, 2,000 posts a month, 5 team members, client approval portal, Twitter/X access, bulk scheduling, 100 AI captions a month, AI CRM insights and website lead capture.</li>
-  <li><strong>Agency Pro:</strong> 100 social accounts, unlimited posts, 15 team members, unlimited AI, white-label branding, full API access and full auto-responder.</li>
+  <li><strong>Agency Pro:</strong> 100 social accounts, unlimited posts, 15 team members, unlimited AI captions, 100 AI Agent runs a month (unlimited with your own Claude key), white-label branding, full API access and full auto-responder.</li>
 </ul>
 
 <h2>Starter: for the solo manager</h2>
@@ -1350,7 +1350,7 @@ const allPosts: BlogPost[] = [
 <p>Growth is where agency workflows begin. The client approval portal replaces WhatsApp screenshots, you can invite up to 5 team members, and bulk scheduling saves hours each week. Website lead capture, covered in <a href="/blog/send-website-contact-form-leads-to-crm-automatically">this setup guide</a>, is also included from this plan up.</p>
 
 <h2>Agency Pro: for agencies that sell the service as their own</h2>
-<p>Agency Pro adds the pieces that make the platform feel like yours: your logo and name on client approvals (see <a href="/blog/how-to-white-label-client-approvals-social-media-agency">the white-label guide</a>), full API access, unlimited posts and unlimited AI. It also raises the ceiling to 100 social accounts and 15 team members.</p>
+<p>Agency Pro adds the pieces that make the platform feel like yours: your logo and name on client approvals (see <a href="/blog/how-to-white-label-client-approvals-social-media-agency">the white-label guide</a>), full API access, unlimited posts, unlimited AI captions and 100 AI Agent runs a month (unlimited with your own Claude key). It also raises the ceiling to 100 social accounts and 15 team members.</p>
 
 <h2>A simple way to decide</h2>
 <ol>

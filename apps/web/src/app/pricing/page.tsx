@@ -39,7 +39,7 @@ const MATRIX: { group: string; rows: { label: string; vals: string[] }[] }[] = [
       { label: 'AI captions / month', vals: ['3', '20', '100', 'Unlimited', 'Unlimited'] },
       { label: 'AI hashtags & rewrite', vals: ['—', '—', '✓', '✓', '✓'] },
       { label: 'AI CRM insights', vals: ['—', '—', '✓', '✓', '✓'] },
-      { label: 'AI Agent runs / month', vals: ['—', '—', '20, or unlimited with your own Claude key', 'Unlimited', 'Unlimited'] },
+      { label: 'AI Agent runs / month', vals: ['—', '—', '20, or unlimited with your own Claude key', '100, or unlimited with your own Claude key', 'Unlimited'] },
       { label: 'Autopilot (scheduled auto-runs)', vals: ['—', '—', 'Weekly', 'Daily or weekly', 'Daily or weekly'] },
       { label: 'AI image generation / month', vals: ['—', '—', '50', '500', 'Custom'] },
       { label: 'Bring your own AI key (BYOK)', vals: ['—', '—', '✓', '✓', '✓'] },

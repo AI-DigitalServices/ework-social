@@ -198,7 +198,7 @@ export const PLAN_LIMITS = {
     aiReplyEnabled:         true,
     aiReplyPerMonth:        999999,
     aiCrmInsightsEnabled:   true,
-    agentActionsPerMonth:   999999,     // AI OS Phase 1 — unlimited agent actions (Autopilot tier)
+    agentActionsPerMonth:   100,        // Agency Pro: 100 agent runs/month on the platform key (unlimited on the customer's own Claude key)
     assetUploadsPerMonth:   1000,       // Creative Hub — high cap, not truly unlimited (protects against bulk-upload abuse)
     videosPerMonth:         200,          // Short videos posted from the app (storage and bandwidth cost)
     aiImageGenPerMonth:     500,        // AI image generation — high cap (Autopilot tier)
@@ -353,7 +353,7 @@ export function resolveAutopilotCadence(plan: string, requested?: string | null)
 }
 
 /** Agent runs allowed during a free trial, whatever tier the trial grants. */
-export const TRIAL_AGENT_ACTIONS = 5;
+export const TRIAL_AGENT_ACTIONS = 3;
 
 /** Monthly agent-run cap for a plan, tightened (never raised) while trialling. */
 export function getAgentActionLimit(plan: string, isTrialing: boolean): number {
