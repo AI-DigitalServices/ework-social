@@ -396,7 +396,7 @@ export class AgentService {
       for (let turn = 0; turn < MAX_TURNS; turn++) {
         const response = await llm.client.messages.create({
           model: MODEL,
-          max_tokens: 2048,
+          max_tokens: 8192,
           system,
           tools: toolDefs as any,
           messages,
@@ -404,6 +404,9 @@ export class AgentService {
 
         tokensIn += response.usage?.input_tokens || 0;
         tokensOut += response.usage?.output_tokens || 0;
+        if (response.stop_reason === 'max_tokens') {
+          this.logger.warn(`Agent turn ${turn + 1} stopped at max_tokens (output so far: ${tokensOut})`);
+        }
 
         const toolUseBlocks = response.content.filter(
           (b): b is Anthropic.ToolUseBlock => b.type === 'tool_use',
@@ -414,6 +417,10 @@ export class AgentService {
             (b): b is Anthropic.TextBlock => b.type === 'text',
           );
           summary = textBlock?.text || '';
+          if (!summary) {
+            outcome = 'FAILED';
+            summary = 'The agent stopped without drafting any posts or writing a summary (it may have run out of output space). Nothing was created. Run it again, or shorten the brief.';
+          }
           break;
         }
 
