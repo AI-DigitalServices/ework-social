@@ -4,6 +4,9 @@ import { getPlanLimits, getAgentActionLimit, getVideoLimit } from '../common/pla
 import { PostHogService } from '../analytics/posthog.service';
 import { PlanGuardService } from '../common/plan-guard.service';
 
+// Lifetime-deal (AppSumo) workspaces: small agent allowance on the platform key. Their own Claude key is unlimited.
+const APPSUMO_AGENT_ACTIONS = 5;
+
 /** AI writes included each month on a free trial ('Give us an idea'). After the trial the plan's caption allowance applies. */
 export const IDEA_TRIAL_LIMIT = 30;
 
@@ -58,6 +61,10 @@ export class AiUsageService {
       case 'AGENT_ACTION':
         // AI OS Phase 1 — shadow-mode agent runs, gated by agentActionsPerMonth (0 below Growth)
         limit = getAgentActionLimit(plan, isTrialing);
+        {
+          const lifetimeSub = await this.prisma.subscription.findFirst({ where: { workspaceId }, select: { provider: true } });
+          if (lifetimeSub?.provider === 'appsumo') limit = Math.min(limit, APPSUMO_AGENT_ACTIONS);
+        }
         limitLabel = 'AI agent action';
         break;
       case 'ASSET_UPLOAD':

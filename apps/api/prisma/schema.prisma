@@ -759,3 +759,17 @@ model PostIdea {
 
   @@index([workspaceId, usedPostId, createdAt])
 }
+
+// AppSumo / lifetime-deal codes. Only the SHA-256 hash of each code is stored.
+model RedemptionCode {
+  id                  String    @id @default(cuid())
+  codeHash            String    @unique
+  source              String    @default("appsumo")
+  plan                Plan      @default(GROWTH)
+  redeemedAt          DateTime?
+  redeemedByUserId    String?
+  redeemedWorkspaceId String?
+  createdAt           DateTime  @default(now())
+
+  @@index([redeemedWorkspaceId])
+}
