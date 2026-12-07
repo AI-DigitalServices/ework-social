@@ -116,6 +116,13 @@ export default function RootLayout({
             </>
           );
         })()}
+        {/* Tolt affiliate tracking: remembers which partner sent each visitor. */}
+        <Script
+          id="tolt-script"
+          src="https://files.tlt-cdn.com/v2/tlt.js"
+          data-tolt={process.env.NEXT_PUBLIC_TOLT_KEY || 'pk_EpJ3FYpb7K2ZA6hfdqdABD1P'}
+          strategy="afterInteractive"
+        />
         <PostHogProvider>{children}</PostHogProvider>
       </body>
     </html>
