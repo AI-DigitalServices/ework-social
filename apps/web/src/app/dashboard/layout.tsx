@@ -66,6 +66,35 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     router.push('/register');
   }, [logout, router]);
 
+  // Auto-detect verification done elsewhere (another tab, browser or phone).
+  // Without this the gate keeps showing until the user presses the button.
+  const needsVerify = !!token && !!user && !user.isVerified;
+  useEffect(() => {
+    if (!hasHydrated || !needsVerify) return;
+    let stopped = false;
+    const sync = async () => {
+      try {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!stopped && data.isVerified) setVerified();
+      } catch {}
+    };
+    sync();
+    const id = setInterval(sync, 5000);
+    const onVisible = () => { if (document.visibilityState === 'visible') sync(); };
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', sync);
+    return () => {
+      stopped = true;
+      clearInterval(id);
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', sync);
+    };
+  }, [hasHydrated, needsVerify, token, setVerified]);
+
   // ── Loading skeleton ───────────────────────────────────────────────────
   if (!hasHydrated) {
     return (
@@ -128,7 +157,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             {user?.email}
           </p>
           <p style={{ color: '#3A506B', fontSize: 13, lineHeight: 1.7, marginBottom: 32 }}>
-            Open that email and click the verification link to activate your account. If you don't see it, check your spam or promotions folder.
+            Open that email and click the verification link to activate your account. This page continues automatically once you have verified. If you don't see the email, check your spam or promotions folder.
           </p>
 
           {/* Primary: check verification status */}
