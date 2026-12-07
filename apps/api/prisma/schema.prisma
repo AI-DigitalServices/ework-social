@@ -37,6 +37,7 @@ model User {
   assignedMessages   InboxMessage[]
   activityLogs       Activity[]
   mobileDevices      MobileDevice[]
+  toltCustomerId     String?
 }
 
 model Workspace {

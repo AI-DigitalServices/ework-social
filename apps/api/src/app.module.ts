@@ -29,6 +29,7 @@ import { AssetsModule } from './assets/assets.module';
 import { WebhooksModule } from './webhooks/webhooks.module';
 import { LeadsModule } from './leads/leads.module';
 import { MobileModule } from './mobile/mobile.module';
+import { AffiliateModule } from './affiliate/affiliate.module';
 import { RedemptionModule } from './redemption/redemption.module';
 import { PublicApiModule } from './public-api/public-api.module';
 
@@ -79,6 +80,7 @@ import { PublicApiModule } from './public-api/public-api.module';
     WebhooksModule,
     LeadsModule,
     MobileModule,
+    AffiliateModule,
     RedemptionModule,
     PublicApiModule,
   ],

@@ -2,6 +2,7 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { PrismaService } from '../prisma/prisma.service';
+import { ToltService } from '../affiliate/tolt.service';
 
 type Tier = 'STARTER' | 'GROWTH' | 'AGENCY_PRO';
 type Interval = 'MONTHLY' | 'ANNUAL';
@@ -28,6 +29,7 @@ export class PayPalService {
   constructor(
     private config: ConfigService,
     private prisma: PrismaService,
+    private tolt: ToltService,
   ) {}
 
   isConfigured(): boolean {
@@ -217,7 +219,11 @@ export class PayPalService {
 
     const eventType: string = event?.event_type;
     const resource = event?.resource || {};
-    const subId: string = String(resource?.id || resource?.billing_agreement_id || '');
+    // Sale events carry the sale id in resource.id; the subscription id is billing_agreement_id.
+    const isSale = typeof eventType === 'string' && eventType.startsWith('PAYMENT.SALE.');
+    const subId: string = String(
+      (isSale ? resource?.billing_agreement_id : resource?.id) || resource?.billing_agreement_id || '',
+    );
 
     // custom_id rides on the subscription. Renewal (sale) events may not carry
     // it, so fall back to looking the workspace up by the stored subscription id.
@@ -275,6 +281,13 @@ export class PayPalService {
       }
 
       case 'PAYMENT.SALE.COMPLETED': {
+        // Affiliate: credit the referring partner for this payment (best effort; never throws).
+        await this.tolt.reportPayment({
+          workspaceId: workspaceId!,
+          amountMinor: Math.round(Number(resource?.amount?.total) * 100),
+          currency: String(resource?.amount?.currency || 'USD'),
+          chargeId: String(resource?.id || ''),
+        });
         // A renewal came through. Clear any PAST_DUE without touching the tier.
         await this.prisma.subscription.updateMany({
           where: { workspaceId, status: 'PAST_DUE' as any },

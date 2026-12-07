@@ -7,6 +7,7 @@ import { useAuthStore } from '@/store/auth.store';
 import { registerAction } from '@/actions/auth.actions';
 import Link from 'next/link';
 import { trackSignup } from '@/lib/analytics';
+import { linkToltCustomer } from '@/lib/tolt';
 
 // NEXT_PUBLIC_API_URL already includes /api (e.g. https://api.eworksocial.com/api)
 const API = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
@@ -70,6 +71,11 @@ function RegisterContent() {
         isInviteFlow ? inviteToken : undefined,
       );
       setAuth(data.user, data.workspace, data.accessToken, data.refreshToken);
+
+      // Affiliate: link this account to the partner who referred it (background; never blocks signup).
+      if (!isInviteFlow) {
+        void linkToltCustomer(form.email, data.accessToken);
+      }
 
       // Google Ads signup conversion. Pushed before navigating so the event
       // lands while the page is still alive. Invite-flow joins are excluded —

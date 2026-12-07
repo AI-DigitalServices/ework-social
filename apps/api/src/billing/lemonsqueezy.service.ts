@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { createHmac, timingSafeEqual } from 'crypto';
 import axios from 'axios';
 import { PrismaService } from '../prisma/prisma.service';
+import { ToltService } from '../affiliate/tolt.service';
 
 const LS_BASE = 'https://api.lemonsqueezy.com/v1';
 
@@ -21,6 +22,7 @@ export class LemonSqueezyService {
   constructor(
     private config: ConfigService,
     private prisma: PrismaService,
+    private tolt: ToltService,
   ) {}
 
   isConfigured(): boolean {
@@ -131,6 +133,17 @@ export class LemonSqueezyService {
         create: { workspaceId, plan: plan as any, status: status as any, lemonSqueezySubId: subId, provider: 'lemonsqueezy' },
       });
     };
+
+    // Affiliate: credit the referring partner for each successful payment, tax excluded
+    // (best effort; never throws).
+    if (eventName === 'subscription_payment_success') {
+      await this.tolt.reportPayment({
+        workspaceId,
+        amountMinor: Math.round(Number(attrs?.total) - (Number(attrs?.tax) || 0)),
+        currency: String(attrs?.currency || 'USD'),
+        chargeId: 'ls_' + String(payload?.data?.id || ''),
+      });
+    }
 
     switch (eventName) {
       case 'subscription_created':

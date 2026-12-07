@@ -5,6 +5,7 @@ import * as crypto from 'crypto';
 import axios from 'axios';
 import { paymentBelongsToWorkspace } from './payment-binding.util';
 import { PostHogService } from '../analytics/posthog.service';
+import { ToltService } from '../affiliate/tolt.service';
 
 @Injectable()
 export class BillingService {
@@ -14,6 +15,7 @@ export class BillingService {
     private config: ConfigService,
     private prisma: PrismaService,
     private posthog: PostHogService,
+    private tolt: ToltService,
   ) {}
 
   private get headers() {
@@ -207,6 +209,14 @@ export class BillingService {
     }
 
     this.posthog.capture(workspaceId, 'subscription_upgraded', { plan });
+
+    // Affiliate: credit the referring partner (best effort; never throws).
+    await this.tolt.reportPayment({
+      workspaceId,
+      amountMinor: Number(data.amount),
+      currency: String(data.currency || 'NGN'),
+      chargeId: String(data.reference || data.id || ''),
+    });
 
     return;
   }
