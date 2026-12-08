@@ -7,11 +7,27 @@ import type { WebhookEvent } from '../webhooks/webhook-events';
 import { validateWebhookUrl } from '../webhooks/webhook-url.util';
 import { getPlanDisplayName, getPlanLimits } from '../common/plan-limits';
 import { captureLimiter } from './api-key.util';
-import { parseCaptureBody, ParsedCapture } from './capture-parse.util';
+import { breaksSpamRules, parseCaptureBody, ParsedCapture } from './capture-parse.util';
 import { asObject, cleanString, cleanTags } from './public-api.validate';
 
 const MAX_LINKS = 5;
 const TOKEN_RE = /^lc_[A-Za-z0-9_-]{16,64}$/;
+
+/** A list typed as "a, b" or sent as an array: trimmed, lower-cased, de-duplicated. */
+function cleanRuleList(v: unknown, label: string): string[] {
+  const items = Array.isArray(v) ? v : typeof v === 'string' ? v.split(/[,\n]/) : null;
+  if (!items) throw new BadRequestException(`${label} must be a list.`);
+  const out: string[] = [];
+  for (const t of items) {
+    if (typeof t !== 'string') throw new BadRequestException(`${label} must be a list of text values.`);
+    const s = t.trim().toLowerCase();
+    if (!s) continue;
+    if (s.length > 100) throw new BadRequestException(`${label}: each entry can be at most 100 characters.`);
+    if (!out.includes(s)) out.push(s);
+  }
+  if (out.length > 50) throw new BadRequestException(`${label}: at most 50 entries.`);
+  return out;
+}
 
 @Injectable()
 export class LeadCaptureService {
@@ -37,6 +53,7 @@ export class LeadCaptureService {
       select: {
         id: true, name: true, token: true, enabled: true, defaultTags: true, redirectUrl: true,
         lastUsedAt: true, submissionCount: true, createdAt: true,
+        requiredFields: true, blockedDomains: true, blockedKeywords: true, blockedCount: true,
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -83,6 +100,9 @@ export class LeadCaptureService {
     if ('name' in body) data.name = cleanString(body.name, 'name', 60, true);
     if ('defaultTags' in body) data.defaultTags = cleanTags(body.defaultTags) || [];
     if ('redirectUrl' in body) data.redirectUrl = this.parseRedirect(body.redirectUrl);
+    if ('requiredFields' in body) data.requiredFields = cleanRuleList(body.requiredFields, 'Required fields');
+    if ('blockedDomains' in body) data.blockedDomains = cleanRuleList(body.blockedDomains, 'Blocked domains');
+    if ('blockedKeywords' in body) data.blockedKeywords = cleanRuleList(body.blockedKeywords, 'Blocked words');
     if (Object.keys(data).length === 0) throw new BadRequestException('Nothing to update.');
     return this.prisma.leadCaptureLink.update({ where: { id }, data });
   }
@@ -120,8 +140,17 @@ export class LeadCaptureService {
     if (!link || !link.enabled) throw new NotFoundException('Not found.');
 
     const parsed = parseCaptureBody(body);
-    // Bots get a normal-looking success and nothing is stored.
-    if (parsed.spam) return { created: false, redirectUrl: link.redirectUrl };
+    // Bots get a normal-looking success and nothing is stored. Besides the hidden honeypot field, each form
+    // can require fields (for example a service choice) and block email domains and words.
+    const ruled = !parsed.spam && breaksSpamRules(parsed, link);
+    if (parsed.spam || ruled) {
+      if (ruled) {
+        this.prisma.leadCaptureLink
+          .update({ where: { id: link.id }, data: { blockedCount: { increment: 1 } } })
+          .catch(() => {});
+      }
+      return { created: false, redirectUrl: link.redirectUrl };
+    }
     if (parsed.emailInvalid) throw new BadRequestException('A valid email address is required.');
     if (!parsed.email && !parsed.phone) throw new BadRequestException('Include an email address or phone number.');
 

@@ -17,6 +17,10 @@ type Link = {
   lastUsedAt?: string | null;
   submissionCount: number;
   createdAt: string;
+  requiredFields?: string[];
+  blockedDomains?: string[];
+  blockedKeywords?: string[];
+  blockedCount?: number;
 };
 
 const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : 'never');
@@ -32,6 +36,71 @@ function htmlSnippet(url: string) {
     '  <button type="submit">Send</button>',
     '</form>',
   ].join('\n');
+}
+
+// Per-form spam protection. Bots get a normal "success" and nothing is stored.
+function SpamRules({ link, workspaceId, onSaved }: { link: Link; workspaceId: string; onSaved: () => void }) {
+  const [req, setReq] = useState((link.requiredFields || []).join(', '));
+  const [dom, setDom] = useState((link.blockedDomains || []).join(', '));
+  const [kw, setKw] = useState((link.blockedKeywords || []).join(', '));
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
+  const split = (s: string) => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
+  const active = (link.requiredFields?.length || 0) + (link.blockedDomains?.length || 0) + (link.blockedKeywords?.length || 0);
+
+  const save = async () => {
+    setBusy(true); setMsg('');
+    try {
+      await api.patch(`/lead-capture/${workspaceId}/${link.id}`, {
+        requiredFields: split(req), blockedDomains: split(dom), blockedKeywords: split(kw),
+      });
+      setMsg('Saved.');
+      onSaved();
+    } catch (err: any) {
+      const m = err?.response?.data?.message;
+      setMsg(Array.isArray(m) ? m.join(' ') : m || 'Could not save.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const input = 'w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm outline-none focus:border-blue-500';
+  return (
+    <details className="text-xs text-slate-600">
+      <summary className="cursor-pointer font-semibold text-blue-600">
+        Spam protection{active > 0 ? ` (${active} rule${active === 1 ? '' : 's'})` : ''}
+      </summary>
+      <div className="mt-2 space-y-3">
+        <div>
+          <p className="font-semibold text-slate-700 mb-1">Required fields</p>
+          <input value={req} onChange={e => setReq(e.target.value)} placeholder="For example: service" className={input} />
+          <p className="text-[11px] text-slate-400 mt-1">
+            A submission that arrives without any of these filled in is treated as spam. Use the exact field names your form sends.
+          </p>
+        </div>
+        <div>
+          <p className="font-semibold text-slate-700 mb-1">Blocked email domains</p>
+          <input value={dom} onChange={e => setDom(e.target.value)} placeholder="For example: mail.ru, example-spam.com" className={input} />
+          <p className="text-[11px] text-slate-400 mt-1">You can also block one full address, such as bot@example.com.</p>
+        </div>
+        <div>
+          <p className="font-semibold text-slate-700 mb-1">Blocked words</p>
+          <input value={kw} onChange={e => setKw(e.target.value)} placeholder="For example: casino, crypto giveaway" className={input} />
+          <p className="text-[11px] text-slate-400 mt-1">Checked in the name, company and message. Links are not blocked.</p>
+        </div>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={save}
+            disabled={busy}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-40 text-white text-xs font-semibold rounded-lg"
+          >
+            {busy && <Loader2 className="w-3.5 h-3.5 animate-spin" />} Save rules
+          </button>
+          {msg && <span className="text-xs text-slate-500">{msg}</span>}
+        </div>
+      </div>
+    </details>
+  );
 }
 
 export default function LeadCapturePanel() {
@@ -234,7 +303,7 @@ export default function LeadCapturePanel() {
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-slate-700 truncate">{l.name}</p>
                   <p className="text-[11px] text-slate-400">
-                    {l.enabled ? 'Active' : 'Paused'} · {l.submissionCount} submissions · last used {fmt(l.lastUsedAt)}
+                    {l.enabled ? 'Active' : 'Paused'} · {l.submissionCount} submissions · {l.blockedCount ?? 0} blocked · last used {fmt(l.lastUsedAt)}
                     {l.defaultTags.length > 0 ? ` · tags: ${l.defaultTags.join(', ')}` : ''}
                   </p>
                 </div>
@@ -257,6 +326,9 @@ export default function LeadCapturePanel() {
                   <Copy className="w-4 h-4" /> {copied === `url-${l.id}` ? 'Copied' : 'Copy'}
                 </button>
               </div>
+
+              <SpamRules key={`${l.id}-${(l.requiredFields || []).join('|')}-${(l.blockedDomains || []).join('|')}-${(l.blockedKeywords || []).join('|')}`}
+                link={l} workspaceId={workspaceId!} onSaved={load} />
 
               <details className="text-xs text-slate-600">
                 <summary className="cursor-pointer font-semibold text-blue-600">How to connect your form</summary>

@@ -11,6 +11,8 @@ export interface ParsedCapture {
   company?: string;
   message?: string;
   extras: Array<[string, string]>;
+  /** Lower-cased names of every field that arrived with a non-empty value. */
+  fieldKeys: string[];
 }
 
 const ALIASES = {
@@ -97,5 +99,56 @@ export function parseCaptureBody(body: unknown): ParsedCapture {
     extras.push([k.slice(0, 60), v.slice(0, 200)]);
   }
 
-  return { spam, name: name?.slice(0, 200), email, emailInvalid, phone, company, message, extras };
+  return {
+    spam, name: name?.slice(0, 200), email, emailInvalid, phone, company, message, extras,
+    fieldKeys: Array.from(map.keys()),
+  };
+}
+
+export interface SpamRules {
+  requiredFields?: string[];
+  blockedDomains?: string[];
+  blockedKeywords?: string[];
+}
+
+/**
+ * True when a submission breaks the form's own rules. The caller treats it exactly like a honeypot
+ * hit: a normal-looking success and nothing stored.
+ *  - requiredFields: every listed field must arrive non-empty. Common names count as the same field
+ *    (requiring "email" is satisfied by your-email, e-mail ...).
+ *  - blockedDomains: an email domain (mail.ru also blocks sub.mail.ru) or a full address.
+ *  - blockedKeywords: case-insensitive match in the name, company, message or any extra field.
+ */
+export function breaksSpamRules(p: ParsedCapture, rules: SpamRules): boolean {
+  const norm = (s: string) => s.trim().toLowerCase();
+
+  for (const raw of rules.requiredFields || []) {
+    const k = norm(raw);
+    if (!k) continue;
+    const group = Object.values(ALIASES).find((g) => g.includes(k));
+    const keys = group || [k];
+    if (!keys.some((x) => p.fieldKeys.includes(x))) return true;
+  }
+
+  const email = p.email || '';
+  const domain = email.split('@')[1] || '';
+  for (const raw of rules.blockedDomains || []) {
+    const d = norm(raw).replace(/^@/, '');
+    if (!d) continue;
+    if (d.includes('@')) {
+      if (email === d) return true;
+    } else if (domain === d || domain.endsWith('.' + d)) {
+      return true;
+    }
+  }
+
+  const haystack = [p.name, p.company, p.message, ...p.extras.map(([, v]) => v)]
+    .filter(Boolean)
+    .join('\n')
+    .toLowerCase();
+  for (const raw of rules.blockedKeywords || []) {
+    const w = norm(raw);
+    if (w && haystack.includes(w)) return true;
+  }
+  return false;
 }
