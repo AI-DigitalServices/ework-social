@@ -76,6 +76,7 @@ export default function PlanTab() {
   const { user, workspace } = useAuthStore();
   const { currency, setCurrency } = useCurrencyStore();
   const [currentPlan, setCurrentPlan] = useState('FREE');
+  const [lifetime, setLifetime] = useState(false); // AppSumo lifetime plan: not a recurring subscription
   const [loading, setLoading] = useState<string | null>(null);
   const [checkoutError, setCheckoutError] = useState('');
   const [showCurrencyMenu, setShowCurrencyMenu] = useState(false);
@@ -91,6 +92,7 @@ export default function PlanTab() {
     try {
       const res = await api.get(`/billing/subscription?workspaceId=${workspace!.id}`);
       if (res.data?.plan) setCurrentPlan(res.data.plan);
+      setLifetime(res.data?.provider === 'appsumo' && res.data?.billingInterval === 'LIFETIME');
     } catch {}
   };
 
@@ -148,6 +150,40 @@ export default function PlanTab() {
     if (planName === 'Agency Pro' && currentPlan === 'AGENCY_PRO') return true;
     return false;
   };
+
+  // AppSumo lifetime buyers hold a one-time lifetime plan: no prices, renewals or upgrade buttons.
+  if (lifetime) {
+    const planLabel = currentPlan === 'AGENCY_PRO' ? 'Agency Pro' : currentPlan.charAt(0) + currentPlan.slice(1).toLowerCase();
+    const included = plans.find((p) => p.name === planLabel)?.features ?? [];
+    return (
+      <div>
+        <div className="bg-green-50 border border-green-200 rounded-xl p-4 mb-8 flex items-center gap-3">
+          <Check className="w-5 h-5 text-green-600 shrink-0" />
+          <div>
+            <p className="font-semibold text-green-800">{planLabel} Plan &middot; Lifetime (AppSumo)</p>
+            <p className="text-green-600 text-sm">One-time purchase. No renewals, no recurring billing and nothing to cancel.</p>
+          </div>
+        </div>
+
+        <PlanUsageMeter lifetime />
+
+        <div className="bg-white rounded-xl border border-slate-200 p-6 mt-6">
+          <h3 className="font-bold text-slate-800 mb-3">Your lifetime plan includes</h3>
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 mb-5">
+            {included.map((feature) => (
+              <li key={feature} className="flex items-start gap-2 text-sm text-slate-600">
+                <Check className="w-4 h-4 text-green-500 mt-0.5 shrink-0" />
+                {feature}
+              </li>
+            ))}
+          </ul>
+          <p className="text-sm text-slate-500">
+            The AI Agent includes a small number of runs each month. For more, add your own Claude key in Settings, Integrations.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div>

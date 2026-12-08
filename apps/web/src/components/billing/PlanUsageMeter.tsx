@@ -44,7 +44,7 @@ function UsageBar({ label, used, max, icon: Icon, color }: any) {
   );
 }
 
-export default function PlanUsageMeter() {
+export default function PlanUsageMeter({ lifetime = false }: { lifetime?: boolean } = {}) {
   const { data, loading } = usePlanLimits();
   const router = useRouter();
 
@@ -70,7 +70,7 @@ export default function PlanUsageMeter() {
           <p className="text-xs text-slate-400 mt-0.5">Resets on the 1st of each month</p>
         </div>
         <span className={`text-xs font-bold px-3 py-1.5 rounded-full ${planBadgeColors[plan]}`}>
-          {planDisplayNames[plan]} Plan
+          {planDisplayNames[plan]} Plan{lifetime ? ' · Lifetime' : ''}
         </span>
       </div>
 
@@ -96,7 +96,7 @@ export default function PlanUsageMeter() {
         ))}
       </div>
 
-      {!isAgencyPro && (
+      {!isAgencyPro && !lifetime && (
         <button
           onClick={() => router.push('/dashboard/settings?tab=plan')}
           className="w-full flex items-center justify-center gap-2 py-2.5 bg-gradient-to-r from-violet-600 to-blue-600 text-white rounded-xl text-sm font-semibold hover:opacity-90 transition"
