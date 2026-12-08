@@ -107,27 +107,40 @@ export function parseCaptureBody(body: unknown): ParsedCapture {
 
 export interface SpamRules {
   requiredFields?: string[];
+  requiredText?: string[];
   blockedDomains?: string[];
   blockedKeywords?: string[];
 }
 
 /**
- * True when a submission breaks the form's own rules. The caller treats it exactly like a honeypot
- * hit: a normal-looking success and nothing stored.
+ * Why a submission breaks the form's own rules, or null if it is fine. The caller treats a hit exactly
+ * like a honeypot hit: a normal-looking success and nothing stored.
  *  - requiredFields: every listed field must arrive non-empty. Common names count as the same field
- *    (requiring "email" is satisfied by your-email, e-mail ...).
+ *    (requiring "email" is satisfied by your-email, e-mail ...; "name" also by first_name / last_name).
+ *  - requiredText: the message or any extra field must contain each text, e.g. "Service interest:".
  *  - blockedDomains: an email domain (mail.ru also blocks sub.mail.ru) or a full address.
  *  - blockedKeywords: case-insensitive match in the name, company, message or any extra field.
  */
-export function breaksSpamRules(p: ParsedCapture, rules: SpamRules): boolean {
+export function spamReason(p: ParsedCapture, rules: SpamRules): string | null {
   const norm = (s: string) => s.trim().toLowerCase();
 
   for (const raw of rules.requiredFields || []) {
     const k = norm(raw);
     if (!k) continue;
-    const group = Object.values(ALIASES).find((g) => g.includes(k));
-    const keys = group || [k];
-    if (!keys.some((x) => p.fieldKeys.includes(x))) return true;
+    let keys: string[] = [k];
+    if (ALIASES.name.includes(k) || ALIASES.first.includes(k) || ALIASES.last.includes(k)) {
+      keys = [...ALIASES.name, ...ALIASES.first, ...ALIASES.last];
+    } else {
+      const group = Object.values(ALIASES).find((g) => g.includes(k));
+      if (group) keys = group;
+    }
+    if (!keys.some((x) => p.fieldKeys.includes(x))) return `required field missing: ${k}`;
+  }
+
+  const body = [p.message, ...p.extras.map(([, v]) => v)].filter(Boolean).join('\n').toLowerCase();
+  for (const raw of rules.requiredText || []) {
+    const t = norm(raw);
+    if (t && !body.includes(t)) return `required text missing: ${t}`;
   }
 
   const email = p.email || '';
@@ -136,9 +149,9 @@ export function breaksSpamRules(p: ParsedCapture, rules: SpamRules): boolean {
     const d = norm(raw).replace(/^@/, '');
     if (!d) continue;
     if (d.includes('@')) {
-      if (email === d) return true;
+      if (email === d) return 'blocked email address';
     } else if (domain === d || domain.endsWith('.' + d)) {
-      return true;
+      return 'blocked email domain';
     }
   }
 
@@ -148,7 +161,11 @@ export function breaksSpamRules(p: ParsedCapture, rules: SpamRules): boolean {
     .toLowerCase();
   for (const raw of rules.blockedKeywords || []) {
     const w = norm(raw);
-    if (w && haystack.includes(w)) return true;
+    if (w && haystack.includes(w)) return 'blocked word';
   }
-  return false;
+  return null;
+}
+
+export function breaksSpamRules(p: ParsedCapture, rules: SpamRules): boolean {
+  return spamReason(p, rules) !== null;
 }

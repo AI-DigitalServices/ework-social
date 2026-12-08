@@ -718,6 +718,7 @@ model LeadCaptureLink {
   requiredFields  String[]
   blockedDomains  String[]
   blockedKeywords String[]
+  requiredText    String[]
   blockedCount    Int       @default(0)
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt

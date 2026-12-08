@@ -20,6 +20,7 @@ type Link = {
   requiredFields?: string[];
   blockedDomains?: string[];
   blockedKeywords?: string[];
+  requiredText?: string[];
   blockedCount?: number;
 };
 
@@ -43,16 +44,17 @@ function SpamRules({ link, workspaceId, onSaved }: { link: Link; workspaceId: st
   const [req, setReq] = useState((link.requiredFields || []).join(', '));
   const [dom, setDom] = useState((link.blockedDomains || []).join(', '));
   const [kw, setKw] = useState((link.blockedKeywords || []).join(', '));
+  const [txt, setTxt] = useState((link.requiredText || []).join(', '));
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
   const split = (s: string) => s.split(/[,\n]/).map(x => x.trim()).filter(Boolean);
-  const active = (link.requiredFields?.length || 0) + (link.blockedDomains?.length || 0) + (link.blockedKeywords?.length || 0);
+  const active = (link.requiredFields?.length || 0) + (link.blockedDomains?.length || 0) + (link.blockedKeywords?.length || 0) + (link.requiredText?.length || 0);
 
   const save = async () => {
     setBusy(true); setMsg('');
     try {
       await api.patch(`/lead-capture/${workspaceId}/${link.id}`, {
-        requiredFields: split(req), blockedDomains: split(dom), blockedKeywords: split(kw),
+        requiredFields: split(req), requiredText: split(txt), blockedDomains: split(dom), blockedKeywords: split(kw),
       });
       setMsg('Saved.');
       onSaved();
@@ -76,6 +78,13 @@ function SpamRules({ link, workspaceId, onSaved }: { link: Link; workspaceId: st
           <input value={req} onChange={e => setReq(e.target.value)} placeholder="For example: service" className={input} />
           <p className="text-[11px] text-slate-400 mt-1">
             A submission that arrives without any of these filled in is treated as spam. Use the exact field names your form sends.
+          </p>
+        </div>
+        <div>
+          <p className="font-semibold text-slate-700 mb-1">Message must contain</p>
+          <input value={txt} onChange={e => setTxt(e.target.value)} placeholder="For example: Service interest:" className={input} />
+          <p className="text-[11px] text-slate-400 mt-1">
+            For forms that send the service choice inside the message. A message without this text is treated as spam.
           </p>
         </div>
         <div>
@@ -327,7 +336,7 @@ export default function LeadCapturePanel() {
                 </button>
               </div>
 
-              <SpamRules key={`${l.id}-${(l.requiredFields || []).join('|')}-${(l.blockedDomains || []).join('|')}-${(l.blockedKeywords || []).join('|')}`}
+              <SpamRules key={`${l.id}-${(l.requiredFields || []).join('|')}-${(l.blockedDomains || []).join('|')}-${(l.blockedKeywords || []).join('|')}-${(l.requiredText || []).join('|')}`}
                 link={l} workspaceId={workspaceId!} onSaved={load} />
 
               <details className="text-xs text-slate-600">

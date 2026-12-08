@@ -1,4 +1,4 @@
-import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ForbiddenException, HttpException, HttpStatus, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { PlanGuardService } from '../common/plan-guard.service';
@@ -7,7 +7,7 @@ import type { WebhookEvent } from '../webhooks/webhook-events';
 import { validateWebhookUrl } from '../webhooks/webhook-url.util';
 import { getPlanDisplayName, getPlanLimits } from '../common/plan-limits';
 import { captureLimiter } from './api-key.util';
-import { breaksSpamRules, parseCaptureBody, ParsedCapture } from './capture-parse.util';
+import { spamReason, parseCaptureBody, ParsedCapture } from './capture-parse.util';
 import { asObject, cleanString, cleanTags } from './public-api.validate';
 
 const MAX_LINKS = 5;
@@ -31,6 +31,8 @@ function cleanRuleList(v: unknown, label: string): string[] {
 
 @Injectable()
 export class LeadCaptureService {
+  private readonly logger = new Logger(LeadCaptureService.name);
+
   constructor(
     private prisma: PrismaService,
     private planGuard: PlanGuardService,
@@ -53,7 +55,7 @@ export class LeadCaptureService {
       select: {
         id: true, name: true, token: true, enabled: true, defaultTags: true, redirectUrl: true,
         lastUsedAt: true, submissionCount: true, createdAt: true,
-        requiredFields: true, blockedDomains: true, blockedKeywords: true, blockedCount: true,
+        requiredFields: true, requiredText: true, blockedDomains: true, blockedKeywords: true, blockedCount: true,
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -103,6 +105,7 @@ export class LeadCaptureService {
     if ('requiredFields' in body) data.requiredFields = cleanRuleList(body.requiredFields, 'Required fields');
     if ('blockedDomains' in body) data.blockedDomains = cleanRuleList(body.blockedDomains, 'Blocked domains');
     if ('blockedKeywords' in body) data.blockedKeywords = cleanRuleList(body.blockedKeywords, 'Blocked words');
+    if ('requiredText' in body) data.requiredText = cleanRuleList(body.requiredText, 'Required message text');
     if (Object.keys(data).length === 0) throw new BadRequestException('Nothing to update.');
     return this.prisma.leadCaptureLink.update({ where: { id }, data });
   }
@@ -142,9 +145,12 @@ export class LeadCaptureService {
     const parsed = parseCaptureBody(body);
     // Bots get a normal-looking success and nothing is stored. Besides the hidden honeypot field, each form
     // can require fields (for example a service choice) and block email domains and words.
-    const ruled = !parsed.spam && breaksSpamRules(parsed, link);
+    const reason = parsed.spam ? null : spamReason(parsed, link);
+    const ruled = reason !== null;
     if (parsed.spam || ruled) {
       if (ruled) {
+        // Reason and field NAMES only, never the visitor's data.
+        this.logger.warn(`Lead capture blocked (${reason}). Fields received: ${parsed.fieldKeys.join(', ') || 'none'}`);
         this.prisma.leadCaptureLink
           .update({ where: { id: link.id }, data: { blockedCount: { increment: 1 } } })
           .catch(() => {});
