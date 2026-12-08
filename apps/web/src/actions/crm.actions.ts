@@ -33,13 +33,14 @@ export async function updateClientAction(
   clientId: string,
   data: {
     name?: string;
-    email?: string;
-    phone?: string;
-    company?: string;
+    email?: string | null;
+    phone?: string | null;
+    company?: string | null;
     tags?: string[];
-    dealValue?: number;
-    nextFollowUpAt?: string;
+    dealValue?: number | null;
+    nextFollowUpAt?: string | null;
     assignedToId?: string | null;
+    socialProfiles?: Record<string, string | null>;
   },
 ) {
   const res = await api.patch(`/crm/clients/${clientId}`, data);
@@ -54,6 +55,11 @@ export async function updateStageAction(clientId: string, stage: string) {
 export async function deleteClientAction(clientId: string) {
   const res = await api.delete(`/crm/clients/${clientId}`);
   return res.data;
+}
+
+export async function bulkDeleteClientsAction(workspaceId: string, ids: string[]) {
+  const res = await api.post('/crm/clients/bulk-delete', { workspaceId, ids });
+  return res.data as { deleted: number };
 }
 
 export async function getActivityLogAction(clientId: string) {

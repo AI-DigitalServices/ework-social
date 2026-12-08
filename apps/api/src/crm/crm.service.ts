@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { AutomationService } from './automation.service';
 import { CreateClientDto } from './dto/create-client.dto';
@@ -194,13 +194,14 @@ export class CrmService {
     id: string,
     updates: {
       name?: string;
-      email?: string;
-      phone?: string;
-      company?: string;
+      email?: string | null;
+      phone?: string | null;
+      company?: string | null;
       tags?: string[];
-      dealValue?: number;
-      nextFollowUpAt?: string;
+      dealValue?: number | null;
+      nextFollowUpAt?: string | null;
       assignedToId?: string | null;
+      socialProfiles?: Record<string, string | null>;
       userId: string;
     },
   ) {
@@ -209,15 +210,54 @@ export class CrmService {
     if (!existing) throw new NotFoundException('Client not found');
 
     const data: any = {};
-    if (updates.name !== undefined) data.name = updates.name;
-    if (updates.email !== undefined) data.email = updates.email;
-    if (updates.phone !== undefined) data.phone = updates.phone;
-    if (updates.company !== undefined) data.company = updates.company;
-    if (updates.tags !== undefined) data.tags = updates.tags;
+    // A blank value clears the field (stored as NULL) instead of being ignored.
+    const blank = (v: unknown): string | null => (typeof v === 'string' ? v.trim() || null : null);
+    if (updates.name !== undefined) {
+      const n = typeof updates.name === 'string' ? updates.name.trim() : '';
+      if (!n) throw new BadRequestException('Name cannot be empty.');
+      data.name = n.slice(0, 200);
+    }
+    if (updates.email !== undefined) {
+      const e = blank(updates.email);
+      if (e && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e)) throw new BadRequestException('Enter a valid email address.');
+      data.email = e ? e.toLowerCase().slice(0, 254) : null;
+    }
+    if (updates.phone !== undefined) data.phone = blank(updates.phone)?.slice(0, 50) ?? null;
+    if (updates.company !== undefined) data.company = blank(updates.company)?.slice(0, 200) ?? null;
+    if (updates.tags !== undefined) {
+      data.tags = Array.isArray(updates.tags)
+        ? Array.from(
+            new Set(
+              updates.tags
+                .filter((t): t is string => typeof t === 'string')
+                .map((t) => t.trim().slice(0, 60))
+                .filter(Boolean),
+            ),
+          ).slice(0, 30)
+        : [];
+    }
     if (updates.dealValue !== undefined) data.dealValue = updates.dealValue;
     if (updates.nextFollowUpAt !== undefined)
       data.nextFollowUpAt = updates.nextFollowUpAt ? new Date(updates.nextFollowUpAt) : null;
     if ('assignedToId' in updates) data.assignedToId = updates.assignedToId;
+
+    // Website and social links live in the socialProfiles JSON. Merge them in (never replace the whole
+    // object) so data from the Instagram enrichment is kept. A blank value removes that link.
+    if (updates.socialProfiles && typeof updates.socialProfiles === 'object' && !Array.isArray(updates.socialProfiles)) {
+      const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
+      const current: Record<string, any> = isObj(existing.socialProfiles) ? { ...existing.socialProfiles } : {};
+      for (const key of ['website', 'instagram', 'facebook', 'twitter', 'linkedin', 'youtube']) {
+        if (!(key in updates.socialProfiles)) continue;
+        const v = blank(updates.socialProfiles[key])?.slice(0, 300) ?? null;
+        if (key === 'instagram') {
+          const handle = v ? v.replace(/^@/, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/\/.*$/, '') : '';
+          if (handle) current.instagram = { ...(isObj(current.instagram) ? current.instagram : {}), username: handle };
+          else delete current.instagram;
+        } else if (v) current[key] = v;
+        else delete current[key];
+      }
+      data.socialProfiles = current;
+    }
 
     const updated = await this.prisma.client.update({ where: { id }, data });
 
@@ -309,7 +349,12 @@ export class CrmService {
   async deleteClient(id: string, userId: string) {
     await this.assertClientWriteAccess(id, userId);
     const existing = await this.prisma.client.findUnique({ where: { id } });
-    const deleted = await this.prisma.client.delete({ where: { id } });
+    // Notes and tasks have no ON DELETE CASCADE, so they are removed first, in the same transaction.
+    const [, , deleted] = await this.prisma.$transaction([
+      this.prisma.note.deleteMany({ where: { clientId: id } }),
+      this.prisma.task.deleteMany({ where: { clientId: id } }),
+      this.prisma.client.delete({ where: { id } }),
+    ]);
     if (existing) {
       this.emit(existing.workspaceId, 'client.deleted', {
         clientId: id,
@@ -320,6 +365,37 @@ export class CrmService {
       });
     }
     return deleted;
+  }
+
+  /** Delete several contacts at once (e.g. clearing spam). Every id must belong to workspaceId. */
+  async deleteClients(workspaceId: string, ids: unknown, userId: string) {
+    if (!workspaceId || typeof workspaceId !== 'string') throw new BadRequestException('workspaceId is required.');
+    if (!Array.isArray(ids)) throw new BadRequestException('Choose at least one contact.');
+    const unique = Array.from(new Set(ids.filter((i): i is string => typeof i === 'string' && i.length > 0)));
+    if (unique.length === 0) throw new BadRequestException('Choose at least one contact.');
+    if (unique.length > 200) throw new BadRequestException('You can delete up to 200 contacts at a time.');
+
+    const found = await this.prisma.client.findMany({
+      where: { id: { in: unique }, workspaceId },
+      select: { id: true, name: true, email: true, company: true, stage: true },
+    });
+    if (found.length === 0) return { deleted: 0 };
+
+    // All contacts are in one workspace, so one writer-role / read-only check covers them all.
+    await this.assertClientWriteAccess(found[0].id, userId);
+    const foundIds = found.map((f) => f.id);
+    // Notes and tasks have no ON DELETE CASCADE, so they are removed first, in the same transaction.
+    await this.prisma.$transaction([
+      this.prisma.note.deleteMany({ where: { clientId: { in: foundIds } } }),
+      this.prisma.task.deleteMany({ where: { clientId: { in: foundIds } } }),
+      this.prisma.client.deleteMany({ where: { id: { in: foundIds }, workspaceId } }),
+    ]);
+    for (const f of found) {
+      this.emit(workspaceId, 'client.deleted', {
+        clientId: f.id, name: f.name, email: f.email, company: f.company, stage: f.stage,
+      });
+    }
+    return { deleted: found.length };
   }
 
   async addNote(dto: CreateNoteDto & { userId: string }) {

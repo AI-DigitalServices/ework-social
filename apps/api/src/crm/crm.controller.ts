@@ -79,8 +79,14 @@ export class CrmController {
     @Body() body: any,
     @Req() req: any,
   ) {
-    // 🔒 Growth+ required — editing full client profile (deal value, source, company, etc.)
-    await this.planGuard.checkCrmFullAccess(body.workspaceId);
+    // The workspace comes from the contact itself, never from the request body (the page does not
+    // send one, and a caller-supplied value could point at somebody else's plan).
+    const record = await this.prisma.client.findUnique({ where: { id }, select: { workspaceId: true } });
+    // 🔒 Basic details (name, email, phone, company, tags) are open to every plan.
+    // Deal value and follow-up date need Growth+.
+    if (record && (body?.dealValue !== undefined || body?.nextFollowUpAt !== undefined)) {
+      await this.planGuard.checkCrmFullAccess(record.workspaceId);
+    }
     return this.crmService.updateClient(id, { ...body, userId: req.user.sub });
   }
 
@@ -92,6 +98,11 @@ export class CrmController {
   @Delete('clients/:id')
   deleteClient(@Param('id') id: string, @Req() req: any) {
     return this.crmService.deleteClient(id, req.user.sub);
+  }
+
+  @Post('clients/bulk-delete')
+  bulkDeleteClients(@Body() body: { workspaceId: string; ids: string[] }, @Req() req: any) {
+    return this.crmService.deleteClients(body?.workspaceId, body?.ids, req.user.sub);
   }
 
   @Post('notes')

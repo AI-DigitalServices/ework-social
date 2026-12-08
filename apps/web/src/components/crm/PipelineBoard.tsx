@@ -16,9 +16,16 @@ interface Props {
   clients: any[];
   onClientClick: (client: any) => void;
   onStageUpdate: (clientId: string, stage: string) => void;
+  selectMode?: boolean;
+  selectedIds?: Set<string>;
+  onToggleSelect?: (id: string) => void;
+  onToggleMany?: (ids: string[], on: boolean) => void;
 }
 
-export default function PipelineBoard({ clients, onClientClick, onStageUpdate }: Props) {
+export default function PipelineBoard({
+  clients, onClientClick, onStageUpdate,
+  selectMode = false, selectedIds, onToggleSelect, onToggleMany,
+}: Props) {
   const getClientsForStage = (stageId: string) =>
     clients.filter(c => c.stage === stageId);
 
@@ -31,11 +38,21 @@ export default function PipelineBoard({ clients, onClientClick, onStageUpdate }:
     <div className="flex gap-4 overflow-x-auto pb-4">
       {stages.map(stage => {
         const stageClients = getClientsForStage(stage.id);
+        const allSelected = stageClients.length > 0 && stageClients.every(c => selectedIds?.has(c.id));
         return (
           <div key={stage.id} className="flex-shrink-0 w-64">
             <div className={`rounded-xl border ${stage.color} p-3`}>
               <div className="flex items-center justify-between mb-3">
                 <div className="flex items-center gap-2">
+                  {selectMode && stageClients.length > 0 && (
+                    <input
+                      type="checkbox"
+                      checked={allSelected}
+                      onChange={e => onToggleMany?.(stageClients.map(c => c.id), e.target.checked)}
+                      title={`Select all in ${stage.label}`}
+                      className="w-4 h-4 accent-blue-600 cursor-pointer"
+                    />
+                  )}
                   <div className={`w-2.5 h-2.5 rounded-full ${stage.dot}`} />
                   <span className="font-semibold text-slate-700 text-sm">
                     {stage.label}
@@ -50,11 +67,22 @@ export default function PipelineBoard({ clients, onClientClick, onStageUpdate }:
                 {stageClients.map(client => (
                   <div
                     key={client.id}
-                    className="bg-white rounded-lg p-3 shadow-sm border border-slate-100 cursor-pointer hover:shadow-md transition"
-                    onClick={() => onClientClick(client)}
+                    className={`bg-white rounded-lg p-3 shadow-sm border cursor-pointer hover:shadow-md transition ${
+                      selectMode && selectedIds?.has(client.id) ? 'border-blue-500 ring-2 ring-blue-200' : 'border-slate-100'
+                    }`}
+                    onClick={() => (selectMode ? onToggleSelect?.(client.id) : onClientClick(client))}
                   >
                     <div className="flex items-start justify-between">
                       <div className="flex items-center gap-2">
+                        {selectMode && (
+                          <input
+                            type="checkbox"
+                            checked={!!selectedIds?.has(client.id)}
+                            onChange={() => onToggleSelect?.(client.id)}
+                            onClick={e => e.stopPropagation()}
+                            className="w-4 h-4 accent-blue-600 cursor-pointer shrink-0"
+                          />
+                        )}
                         <div className="w-7 h-7 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold shrink-0">
                           {client.name.charAt(0).toUpperCase()}
                         </div>

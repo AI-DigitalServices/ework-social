@@ -7,12 +7,12 @@ import {
   DollarSign, Calendar, CalendarCheck, Edit3, Plus, Check,
   Instagram, Facebook, Twitter, Linkedin, Youtube, Clock,
   Activity, StickyNote, ListTodo, Zap, MoreHorizontal,
-  ChevronRight, TrendingUp, Lock, User,
+  ChevronRight, TrendingUp, Lock, User, Trash2,
 } from 'lucide-react';
 import api from '@/lib/api';
 import {
   addNoteAction, addTaskAction, toggleTaskAction,
-  updateClientAction, updateStageAction, getActivityLogAction,
+  updateClientAction, updateStageAction, getActivityLogAction, deleteClientAction,
 } from '@/actions/crm.actions';
 import { usePlan } from '@/hooks/usePlan';
 import { useCurrencyStore, CURRENCY_SYMBOLS } from '@/store/currency.store';
@@ -81,8 +81,16 @@ export default function ClientDetailPage() {
   const [editingNote, setEditingNote] = useState('');
   const [editingTask, setEditingTask] = useState('');
   const [editingDetails, setEditingDetails] = useState(false);
-  const [editForm, setEditForm] = useState({ company: '', dealValue: '', nextFollowUpAt: '', email: '', phone: '', website: '' });
+  const [editForm, setEditForm] = useState({
+    name: '', company: '', dealValue: '', nextFollowUpAt: '', email: '', phone: '', tags: '',
+    website: '', instagram: '', facebook: '', twitter: '', linkedin: '', youtube: '',
+  });
   const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState('');
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   // stage quick-change
   const [stageMenuOpen, setStageMenuOpen] = useState(false);
@@ -110,12 +118,21 @@ export default function ClientDetailPage() {
       setClient(res.data);
       const c = res.data;
       setEditForm({
+        name: c.name ?? '',
         company: c.company ?? '',
         dealValue: c.dealValue?.toString() ?? '',
         nextFollowUpAt: c.nextFollowUpAt ? c.nextFollowUpAt.split('T')[0] : '',
         email: c.email ?? '',
         phone: c.phone ?? '',
         website: (c.socialProfiles as any)?.website ?? '',
+        instagram: typeof (c.socialProfiles as any)?.instagram === 'string'
+          ? (c.socialProfiles as any).instagram
+          : (c.socialProfiles as any)?.instagram?.username ?? '',
+        facebook: (c.socialProfiles as any)?.facebook ?? '',
+        twitter: (c.socialProfiles as any)?.twitter ?? '',
+        linkedin: (c.socialProfiles as any)?.linkedin ?? '',
+        youtube: (c.socialProfiles as any)?.youtube ?? '',
+        tags: (c.tags ?? []).filter((t: string) => !t.startsWith('ig:')).join(', '),
       });
     } catch { router.push('/dashboard/crm'); }
     finally { setLoading(false); }
@@ -147,25 +164,57 @@ export default function ClientDetailPage() {
   };
 
   const handleSaveDetails = async () => {
+    setSaveError('');
+    const name = editForm.name.trim();
+    if (!name) { setSaveError('Name is required.'); return; }
     setSaving(true);
     try {
-      await updateClientAction(id, {
-        email: editForm.email || undefined,
-        phone: editForm.phone || undefined,
-        company: editForm.company || undefined,
-        dealValue: editForm.dealValue ? parseFloat(editForm.dealValue) : undefined,
-        nextFollowUpAt: editForm.nextFollowUpAt || undefined,
-      });
-      setClient((c: any) => ({
-        ...c,
-        email: editForm.email || c.email,
-        phone: editForm.phone || c.phone,
-        company: editForm.company || null,
-        dealValue: editForm.dealValue ? parseFloat(editForm.dealValue) : null,
-        nextFollowUpAt: editForm.nextFollowUpAt ? new Date(editForm.nextFollowUpAt).toISOString() : null,
-      }));
+      const payload: any = {
+        name,
+        email: editForm.email.trim() || null,
+        phone: editForm.phone.trim() || null,
+        company: editForm.company.trim() || null,
+        // Website and social links: a blank value removes the link.
+        socialProfiles: {
+          website: editForm.website.trim(),
+          instagram: editForm.instagram.trim(),
+          facebook: editForm.facebook.trim(),
+          twitter: editForm.twitter.trim(),
+          linkedin: editForm.linkedin.trim(),
+          youtube: editForm.youtube.trim(),
+        },
+        // Typed tags replace the visible ones; hidden 'ig:' tags set by the Instagram sync are kept.
+        tags: [
+          ...(client.tags ?? []).filter((t: string) => t.startsWith('ig:')),
+          ...editForm.tags.split(',').map((t: string) => t.trim()).filter(Boolean),
+        ],
+      };
+      // Deal value and follow-up date are Growth+; other plans only send the basic details.
+      if (canEditFull) {
+        payload.dealValue = editForm.dealValue ? parseFloat(editForm.dealValue) : null;
+        payload.nextFollowUpAt = editForm.nextFollowUpAt || null;
+      }
+      // Show exactly what the server saved, so the page can never display a value that was not stored.
+      const saved = await updateClientAction(id, payload);
+      setClient((c: any) => ({ ...c, ...saved }));
       setEditingDetails(false);
+    } catch (err: any) {
+      const m = err?.response?.data?.message;
+      setSaveError(Array.isArray(m) ? m.join(', ') : m || 'Could not save changes. Please try again.');
     } finally { setSaving(false); }
+  };
+
+  const handleDelete = async () => {
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deleteClientAction(id);
+      router.push('/dashboard/crm');
+    } catch (err: any) {
+      const m = err?.response?.data?.message;
+      setDeleteError(Array.isArray(m) ? m.join(', ') : m || 'Could not delete this contact.');
+      setDeleting(false);
+    }
   };
 
   if (loading) return (
@@ -177,6 +226,8 @@ export default function ClientDetailPage() {
 
   const stage = STAGE_CONFIG[client.stage] ?? STAGE_CONFIG.LEAD;
   const igProfile = (client.socialProfiles as any)?.instagram;
+  const sp = (client.socialProfiles as any) || {};
+  const toUrl = (v?: string) => (v ? (/^https?:\/\//i.test(v) ? v : `https://${v}`) : undefined);
   const initials = client.name.split(' ').map((w: string) => w[0]).join('').slice(0, 2).toUpperCase();
 
   return (
@@ -237,13 +288,24 @@ export default function ClientDetailPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <button onClick={() => setEditingDetails(true)}
+          <button onClick={() => { setSaveError(''); setEditingDetails(true); }}
             className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition">
             <Edit3 className="w-4 h-4" /> Edit Client
           </button>
-          <button className="p-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
-            <MoreHorizontal className="w-4 h-4 text-slate-500" />
-          </button>
+          <div className="relative">
+            <button onClick={() => setMenuOpen(o => !o)}
+              className="p-2.5 border border-slate-200 rounded-xl hover:bg-slate-50 transition">
+              <MoreHorizontal className="w-4 h-4 text-slate-500" />
+            </button>
+            {menuOpen && (
+              <div className="absolute right-0 top-12 bg-white rounded-xl shadow-lg border border-slate-100 py-1 z-20 min-w-44">
+                <button onClick={() => { setMenuOpen(false); setDeleteError(''); setConfirmDelete(true); }}
+                  className="w-full text-left px-3 py-2 text-sm font-medium text-red-600 flex items-center gap-2 hover:bg-red-50">
+                  <Trash2 className="w-4 h-4" /> Delete client
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
@@ -261,6 +323,11 @@ export default function ClientDetailPage() {
                 { icon: <Mail className="w-4 h-4" />, label: 'Email',   value: client.email,   href: `mailto:${client.email}` },
                 { icon: <Phone className="w-4 h-4" />, label: 'Phone',  value: client.phone },
                 { icon: <Building2 className="w-4 h-4" />, label: 'Company', value: client.company },
+                { icon: <Globe className="w-4 h-4" />, label: 'Website', value: sp.website, href: toUrl(sp.website) },
+                { icon: <Facebook className="w-4 h-4" />, label: 'Facebook', value: sp.facebook, href: toUrl(sp.facebook) },
+                { icon: <Twitter className="w-4 h-4" />, label: 'X / Twitter', value: sp.twitter, href: toUrl(sp.twitter) },
+                { icon: <Linkedin className="w-4 h-4" />, label: 'LinkedIn', value: sp.linkedin, href: toUrl(sp.linkedin) },
+                { icon: <Youtube className="w-4 h-4" />, label: 'YouTube', value: sp.youtube, href: toUrl(sp.youtube) },
                 {
                   icon: <TrendingUp className="w-4 h-4" />, label: 'Source',
                   value: SOURCE_LABEL[client.source] ?? client.source,
@@ -553,19 +620,50 @@ export default function ClientDetailPage() {
         </div>
       </div>
 
+      {/* ── Delete confirmation ── */}
+      {confirmDelete && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md p-6">
+            <h3 className="font-bold text-slate-800 text-lg mb-2">Delete {client.name}?</h3>
+            <p className="text-sm text-slate-500 mb-4">
+              This permanently deletes this contact along with their notes, tasks and activity history. This cannot be undone.
+            </p>
+            {deleteError && <p className="text-sm text-red-600 mb-3">{deleteError}</p>}
+            <div className="flex gap-2">
+              <button onClick={() => setConfirmDelete(false)} disabled={deleting}
+                className="flex-1 px-4 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-sm hover:bg-slate-50 transition">
+                Cancel
+              </button>
+              <button onClick={handleDelete} disabled={deleting}
+                className="flex-1 px-4 py-2.5 bg-red-600 text-white rounded-xl text-sm font-medium hover:bg-red-700 transition disabled:opacity-50">
+                {deleting ? 'Deleting…' : 'Delete'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* ── Edit Details Modal ── */}
       {editingDetails && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md">
+          <div className="bg-white rounded-2xl shadow-xl w-full max-w-md max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between p-5 border-b border-slate-100">
               <h3 className="font-bold text-slate-800">Edit Client Details</h3>
               <button onClick={() => setEditingDetails(false)} className="p-1.5 hover:bg-slate-100 rounded-lg">✕</button>
             </div>
             <div className="p-5 space-y-3">
               {[
+                { label: 'Name', key: 'name', type: 'text' },
                 { label: 'Email', key: 'email', type: 'email' },
                 { label: 'Phone', key: 'phone', type: 'text' },
                 { label: 'Company', key: 'company', type: 'text' },
+                { label: 'Website', key: 'website', type: 'text' },
+                { label: 'Instagram (username)', key: 'instagram', type: 'text' },
+                { label: 'Facebook (link)', key: 'facebook', type: 'text' },
+                { label: 'X / Twitter (link)', key: 'twitter', type: 'text' },
+                { label: 'LinkedIn (link)', key: 'linkedin', type: 'text' },
+                { label: 'YouTube (link)', key: 'youtube', type: 'text' },
+                { label: 'Tags (separate with commas)', key: 'tags', type: 'text' },
               ].map(({ label, key, type }) => (
                 <div key={key}>
                   <label className="text-xs font-medium text-slate-600 mb-1 block">{label}</label>
@@ -590,6 +688,7 @@ export default function ClientDetailPage() {
                   </div>
                 </>
               )}
+              {saveError && <p className="text-sm text-red-600">{saveError}</p>}
               <div className="flex gap-2 pt-1">
                 <button onClick={() => setEditingDetails(false)}
                   className="flex-1 px-4 py-2.5 border border-slate-200 text-slate-600 rounded-xl text-sm hover:bg-slate-50 transition">
