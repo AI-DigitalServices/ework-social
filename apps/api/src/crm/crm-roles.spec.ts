@@ -14,6 +14,7 @@ const CLIENT = {
 
 function build(role: string | null = 'EDITOR', ownerId = 'someone-else') {
   const prisma: any = {
+    $transaction: jest.fn().mockImplementation(async (ops: any[]) => Promise.all(ops)),
     client: {
       findUnique: jest.fn().mockResolvedValue(CLIENT),
       update: jest.fn().mockImplementation(async ({ data }: any) => ({ ...CLIENT, ...data })),
@@ -22,8 +23,9 @@ function build(role: string | null = 'EDITOR', ownerId = 'someone-else') {
     workspaceMember: { findFirst: jest.fn().mockResolvedValue(role ? { role } : null) },
     workspace: { findUnique: jest.fn().mockResolvedValue({ ownerId }) },
     activity: { create: jest.fn().mockResolvedValue({}) },
-    note: { create: jest.fn().mockResolvedValue({ id: 'n1', content: 'hi' }) },
+    note: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }), create: jest.fn().mockResolvedValue({ id: 'n1', content: 'hi' }) },
     task: {
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
       create: jest.fn().mockResolvedValue({ id: 't1', title: 'T', dueDate: null }),
       findUnique: jest.fn().mockResolvedValue({ id: 't1', clientId: 'c1', title: 'T', isDone: false }),
       update: jest.fn().mockImplementation(async ({ data }: any) => ({ id: 't1', title: 'T', ...data })),

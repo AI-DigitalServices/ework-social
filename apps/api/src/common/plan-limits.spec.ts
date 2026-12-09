@@ -8,9 +8,9 @@ import {
 } from './plan-limits';
 
 describe('plan limits: Growth agent cap and Autopilot cadence', () => {
-  it('caps Growth at 20 agent runs a month and leaves the upper tiers unlimited', () => {
+  it('caps Growth at 20 and Agency Pro at 100 agent runs a month, and leaves Enterprise unlimited', () => {
     expect(PLAN_LIMITS.GROWTH.agentActionsPerMonth).toBe(20);
-    expect(PLAN_LIMITS.AGENCY_PRO.agentActionsPerMonth).toBe(999999);
+    expect(PLAN_LIMITS.AGENCY_PRO.agentActionsPerMonth).toBe(100);
     expect(PLAN_LIMITS.ENTERPRISE.agentActionsPerMonth).toBe(999999);
     expect(PLAN_LIMITS.FREE.agentActionsPerMonth).toBe(0);
     expect(PLAN_LIMITS.STARTER.agentActionsPerMonth).toBe(0);
@@ -47,10 +47,10 @@ describe('plan limits: Growth agent cap and Autopilot cadence', () => {
   });
 
   it('tightens the agent-run cap during a trial, and never raises it', () => {
-    expect(TRIAL_AGENT_ACTIONS).toBe(5);
-    expect(getAgentActionLimit('GROWTH', true)).toBe(5);
+    expect(TRIAL_AGENT_ACTIONS).toBe(3);
+    expect(getAgentActionLimit('GROWTH', true)).toBe(3);
     expect(getAgentActionLimit('GROWTH', false)).toBe(20);
-    expect(getAgentActionLimit('AGENCY_PRO', false)).toBe(999999);
+    expect(getAgentActionLimit('AGENCY_PRO', false)).toBe(100);
     expect(getAgentActionLimit('FREE', true)).toBe(0);
   });
 });

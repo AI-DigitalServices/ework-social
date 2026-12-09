@@ -19,14 +19,16 @@ const CLIENT = {
 
 function build() {
   const prisma: any = {
+    $transaction: jest.fn().mockImplementation(async (ops: any[]) => Promise.all(ops)),
     client: {
       findUnique: jest.fn().mockResolvedValue(CLIENT),
       update: jest.fn().mockImplementation(async ({ data }: any) => ({ ...CLIENT, ...data })),
       delete: jest.fn().mockResolvedValue(CLIENT),
     },
     activity: { create: jest.fn().mockResolvedValue({}) },
-    note: { create: jest.fn().mockResolvedValue({ id: 'n1', content: 'hello there', clientId: 'c1' }) },
+    note: { deleteMany: jest.fn().mockResolvedValue({ count: 0 }), create: jest.fn().mockResolvedValue({ id: 'n1', content: 'hello there', clientId: 'c1' }) },
     task: {
+      deleteMany: jest.fn().mockResolvedValue({ count: 0 }),
       create: jest.fn().mockResolvedValue({ id: 't1', title: 'Call Ada', clientId: 'c1', dueDate: null }),
       findUnique: jest.fn().mockResolvedValue({ id: 't1', clientId: 'c1', title: 'Call Ada', isDone: false }),
       update: jest.fn().mockImplementation(async ({ data }: any) => ({ id: 't1', clientId: 'c1', title: 'Call Ada', ...data })),

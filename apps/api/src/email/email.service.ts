@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { Resend } from 'resend';
+import { Resend, CreateEmailOptions } from 'resend';
 
 @Injectable()
 export class EmailService {
@@ -14,10 +14,22 @@ export class EmailService {
     }
   }
 
+  /**
+   * Resend does not throw when it refuses an email (daily or monthly quota, validation error, unverified
+   * domain...); it returns { error }. Turn that into a thrown error so the catch blocks around every send
+   * log the real reason instead of failing silently.
+   */
+  private async deliver(payload: CreateEmailOptions) {
+    if (!this.resend) throw new Error('RESEND_API_KEY is not set, so the email was not sent');
+    const { data, error } = await this.resend.emails.send(payload);
+    if (error) throw new Error(`Resend refused the email (${error.name}): ${error.message}`);
+    return data;
+  }
+
   async sendEmail({ to, subject, html }: { to: string; subject: string; html: string }) {
     if (!this.resend) return;
     try {
-      await this.resend.emails.send({
+      await this.deliver({
         from: 'eWork Social <noreply@eworksocial.com>',
         to,
         subject,
@@ -32,7 +44,7 @@ export class EmailService {
     if (!this.resend) return;
     const verifyUrl = `${process.env.FRONTEND_URL}/verify-email?token=${token}`;
     try {
-      await this.resend!.emails.send({
+      await this.deliver({
         from: 'eWork Social <noreply@eworksocial.com>',
         to: email,
         subject: 'Verify your eWork Social account',
@@ -64,7 +76,7 @@ export class EmailService {
     if (!this.resend) return;
     const resetUrl = `${process.env.FRONTEND_URL}/reset-password?token=${token}`;
     try {
-      await this.resend!.emails.send({
+      await this.deliver({
         from: 'eWork Social <noreply@eworksocial.com>',
         to: email,
         subject: 'Reset your eWork Social password',
@@ -97,7 +109,7 @@ export class EmailService {
   async sendWelcomeEmail(email: string, name: string) {
     if (!this.resend) return;
     try {
-      await this.resend!.emails.send({
+      await this.deliver({
         from: 'eWork Social <noreply@eworksocial.com>',
         to: email,
         subject: 'Your account is verified — welcome to eWork Social!',
@@ -123,7 +135,7 @@ export class EmailService {
     if (!this.resend) return;
     const dashboardUrl = `${process.env.FRONTEND_URL}/dashboard/settings?tab=social`;
     try {
-      await this.resend!.emails.send({
+      await this.deliver({
         from: 'Bernard from eWork Social <noreply@eworksocial.com>',
         to: email,
         subject: `${name}, have you connected your social accounts yet?`,
@@ -156,7 +168,7 @@ export class EmailService {
     if (!this.resend) return;
     const upgradeUrl = `${process.env.FRONTEND_URL}/dashboard/settings?tab=plan`;
     try {
-      await this.resend!.emails.send({
+      await this.deliver({
         from: 'Bernard from eWork Social <noreply@eworksocial.com>',
         to: email,
         subject: `⏰ 2 days left on your eWork Social trial, ${name}`,
@@ -189,7 +201,7 @@ export class EmailService {
     if (!this.resend) return;
     const upgradeUrl = `${process.env.FRONTEND_URL}/dashboard/settings?tab=plan`;
     try {
-      await this.resend!.emails.send({
+      await this.deliver({
         from: 'Bernard from eWork Social <noreply@eworksocial.com>',
         to: email,
         subject: `Your eWork Social trial has ended, ${name}`,
@@ -227,7 +239,7 @@ export class EmailService {
     workspaceName: string;
   }) {
     try {
-      await this.resend!.emails.send({
+      await this.deliver({
         from: 'eWork Social <noreply@eworksocial.com>',
         to: data.to,
         subject: data.subject,
@@ -247,13 +259,14 @@ export class EmailService {
       });
     } catch (err) {
       this.logger.error('Failed to send automation email', err);
+      throw err; // let the caller know, so it never reports a failed email as sent
     }
   }
 
 
   async sendInviteEmail(to: string, inviterName: string, workspaceName: string, acceptUrl: string) {
     try {
-      await this.resend!.emails.send({
+      await this.deliver({
         from: 'eWork Social <noreply@eworksocial.com>',
         to,
         subject: `${inviterName} invited you to join ${workspaceName} on eWork Social`,
@@ -296,7 +309,7 @@ export class EmailService {
       ? `This is your final reminder. Your verification link will expire soon and your account access will be limited. Click below to activate your account now.`
       : `You signed up for eWork Social but haven't verified your email yet. Verify now to unlock your full account and start managing your clients' social media.`;
     try {
-      await this.resend!.emails.send({
+      await this.deliver({
         from: 'Bernard from eWork Social <noreply@eworksocial.com>',
         to: email,
         subject,
@@ -334,7 +347,7 @@ export class EmailService {
     if (!this.resend) return;
     const landingUrl = `${process.env.FRONTEND_URL || 'https://www.eworksocial.com'}`;
     try {
-      await this.resend!.emails.send({
+      await this.deliver({
         from: 'Bernard from eWork Social <noreply@eworksocial.com>',
         to: email,
         subject: `You're Founding Member #${position} — welcome to eWork Social 🎉`,

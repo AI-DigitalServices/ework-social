@@ -27,29 +27,23 @@ export class OnboardingService {
       const hoursSinceSignup = (now.getTime() - user.createdAt.getTime()) / (1000 * 60 * 60);
       const daysSinceSignup = Math.floor(hoursSinceSignup / 24);
 
-      // Refresh the token so the link stays valid for each reminder
-      const newToken = crypto.randomBytes(32).toString('hex');
-      const newExpiry = new Date(Date.now() + 48 * 60 * 60 * 1000);
-      await this.prisma.user.update({
-        where: { id: user.id },
-        data: { verificationToken: newToken, verificationExpiry: newExpiry },
-      });
+      // Only act on reminder days. The token is refreshed ONLY when a reminder is sent, so the link in
+      // the sign-up email (and in each reminder) keeps working until the next reminder replaces it.
+      const reminderDay =
+        daysSinceSignup === 1 || daysSinceSignup === 3 || daysSinceSignup === 6 ||
+        (daysSinceSignup > 6 && daysSinceSignup % 7 === 0);
+      if (!reminderDay) continue;
+      const urgent = daysSinceSignup >= 6;
 
       try {
-        if (daysSinceSignup === 1) {
-          await this.email.sendVerificationReminderEmail(user.email, user.name, newToken, false);
-          this.logger.log(`Verification reminder (day 1) sent to ${user.email}`);
-        } else if (daysSinceSignup === 3) {
-          await this.email.sendVerificationReminderEmail(user.email, user.name, newToken, false);
-          this.logger.log(`Verification reminder (day 3) sent to ${user.email}`);
-        } else if (daysSinceSignup === 6) {
-          await this.email.sendVerificationReminderEmail(user.email, user.name, newToken, true);
-          this.logger.log(`Verification reminder (day 6 — urgent) sent to ${user.email}`);
-        } else if (daysSinceSignup > 6 && daysSinceSignup % 7 === 0) {
-          // Weekly nudge after day 6 until they verify
-          await this.email.sendVerificationReminderEmail(user.email, user.name, newToken, true);
-          this.logger.log(`Verification reminder (day ${daysSinceSignup} — weekly) sent to ${user.email}`);
-        }
+        const newToken = crypto.randomBytes(32).toString('hex');
+        const newExpiry = new Date(Date.now() + 48 * 60 * 60 * 1000);
+        await this.prisma.user.update({
+          where: { id: user.id },
+          data: { verificationToken: newToken, verificationExpiry: newExpiry },
+        });
+        await this.email.sendVerificationReminderEmail(user.email, user.name, newToken, urgent);
+        this.logger.log(`Verification reminder (day ${daysSinceSignup}${urgent ? ', urgent' : ''}) sent to ${user.email}`);
       } catch (err) {
         this.logger.error(`Failed verification reminder for ${user.email}`, err);
       }
