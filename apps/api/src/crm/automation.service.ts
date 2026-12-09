@@ -2,6 +2,16 @@ import { BadRequestException, Injectable, Logger } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { EmailService } from '../email/email.service';
 
+/** Safety cap: automatic emails one workspace can send per rolling hour. */
+export const AUTOMATION_EMAILS_PER_HOUR = 30;
+
+// Text typed by a form visitor must never be able to add markup or extra header lines to an email.
+const escapeHtml = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+const oneLine = (s: string) => s.replace(/[\r\n]+/g, ' ').trim();
+const fill = (template: string, vars: Record<string, string>) =>
+  template.replace(/\{\{(name|stage|workspace)\}\}/g, (_m, key: string) => vars[key]);
+
 @Injectable()
 export class AutomationService {
   private readonly logger = new Logger(AutomationService.name);
@@ -100,18 +110,35 @@ export class AutomationService {
       where: { id: workspaceId },
     });
 
+    const workspaceName = workspace?.name || 'Our Agency';
     for (const rule of rules) {
       try {
-        // Replace template variables
-        const subject = rule.subject
-          .replace('{{name}}', client.name)
-          .replace('{{stage}}', newStage)
-          .replace('{{workspace}}', workspace?.name || 'Our Agency');
+        // Once per rule per contact, whatever triggered it (stage change, website lead, API).
+        const already = await this.prisma.activity.findFirst({
+          where: { clientId, type: 'EMAIL_SENT', metadata: { path: ['ruleId'], equals: rule.id } },
+          select: { id: true },
+        });
+        if (already) {
+          this.logger.log(`Automation "${rule.name}" already emailed client ${clientId} — skipping`);
+          continue;
+        }
 
-        const body = rule.body
-          .replace('{{name}}', client.name)
-          .replace('{{stage}}', newStage)
-          .replace('{{workspace}}', workspace?.name || 'Our Agency');
+        // Hourly cap per workspace, so a flood of fake sign-ups cannot turn into a flood of emails.
+        const sentLastHour = await this.prisma.activity.count({
+          where: {
+            type: 'EMAIL_SENT',
+            createdAt: { gte: new Date(Date.now() - 60 * 60 * 1000) },
+            client: { workspaceId },
+            metadata: { path: ['automation'], equals: true },
+          },
+        });
+        if (sentLastHour >= AUTOMATION_EMAILS_PER_HOUR) {
+          this.logger.warn(`Automation email cap (${AUTOMATION_EMAILS_PER_HOUR}/hour) reached for workspace ${workspaceId} — skipping`);
+          continue;
+        }
+
+        const subject = oneLine(fill(rule.subject, { name: oneLine(client.name), stage: newStage, workspace: oneLine(workspaceName) }));
+        const body = fill(rule.body, { name: escapeHtml(client.name), stage: newStage, workspace: escapeHtml(workspaceName) });
 
         await this.email.sendAutomationEmail({
           to: client.email,
@@ -120,8 +147,19 @@ export class AutomationService {
           replyTo: rule.replyTo ?? undefined,
           workspaceName: workspace?.name || 'eWork Social',
         });
-
         this.logger.log(`Automation email sent to ${client.email} for stage ${newStage}`);
+
+        // Show it on the contact and use it for the once-only and hourly checks above.
+        await this.prisma.activity
+          .create({
+            data: {
+              clientId,
+              type: 'EMAIL_SENT',
+              description: `Automation email "${rule.name}" sent`,
+              metadata: { ruleId: rule.id, ruleName: rule.name, stage: newStage, automation: true },
+            },
+          })
+          .catch((e: any) => this.logger.error(`Could not record automation email on client ${clientId}`, e));
       } catch (err) {
         this.logger.error(`Failed to send automation email`, err);
       }

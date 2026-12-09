@@ -3,6 +3,7 @@ import { randomBytes } from 'crypto';
 import { PrismaService } from '../prisma/prisma.service';
 import { PlanGuardService } from '../common/plan-guard.service';
 import { WebhooksService } from '../webhooks/webhooks.service';
+import { AutomationService } from '../crm/automation.service';
 import type { WebhookEvent } from '../webhooks/webhook-events';
 import { validateWebhookUrl } from '../webhooks/webhook-url.util';
 import { getPlanDisplayName, getPlanLimits } from '../common/plan-limits';
@@ -37,6 +38,7 @@ export class LeadCaptureService {
     private prisma: PrismaService,
     private planGuard: PlanGuardService,
     private webhooks: WebhooksService,
+    private automation: AutomationService,
   ) {}
 
   private emit(workspaceId: string, event: WebhookEvent, data: Record<string, any>) {
@@ -215,6 +217,9 @@ export class LeadCaptureService {
       clientId: client.id, name: client.name, email: client.email, phone: client.phone, company: client.company,
       stage: client.stage, source: 'WEBSITE', form: link.name, message: parsed.message ?? null,
     });
+    // Run any "Lead stage" automation email for this new contact. Best-effort: it must never delay or
+    // fail the capture, and the once-per-rule check inside it prevents repeats.
+    this.automation.triggerStageAutomation(workspaceId, client.id, 'LEAD').catch(() => {});
     touchLink();
     return { created: true, redirectUrl: link.redirectUrl };
   }

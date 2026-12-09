@@ -3,6 +3,7 @@ import { BadRequestException, ForbiddenException, NotFoundException } from '@nes
 jest.mock('../prisma/prisma.service', () => ({ PrismaService: class {} }));
 jest.mock('../common/plan-guard.service', () => ({ PlanGuardService: class {} }));
 jest.mock('../webhooks/webhooks.service', () => ({ WebhooksService: class {} }));
+jest.mock('../crm/automation.service', () => ({ AutomationService: class {} }));
 
 import { LeadCaptureService } from './lead-capture.service';
 
@@ -33,7 +34,8 @@ function build(plan = 'GROWTH') {
     checkClientLimit: jest.fn().mockResolvedValue(undefined),
   };
   const webhooks: any = { dispatch: jest.fn().mockResolvedValue(undefined) };
-  return { prisma, planGuard, webhooks, svc: new LeadCaptureService(prisma, planGuard, webhooks) };
+  const automation: any = { triggerStageAutomation: jest.fn().mockResolvedValue(undefined) };
+  return { prisma, planGuard, webhooks, automation, svc: new LeadCaptureService(prisma, planGuard, webhooks, automation) };
 }
 
 describe('LeadCaptureService.capture', () => {
@@ -76,6 +78,35 @@ describe('LeadCaptureService.capture', () => {
     expect(prisma.client.create).not.toHaveBeenCalled();
     expect(prisma.note.create).toHaveBeenCalledWith({ data: expect.objectContaining({ clientId: 'existing' }) });
     expect(webhooks.dispatch).toHaveBeenCalledWith('w1', 'note.added', expect.objectContaining({ clientId: 'existing' }));
+  });
+
+  it('a new website lead runs the Lead-stage automation once', async () => {
+    const { svc, automation } = build();
+    await svc.capture(TOKEN, { name: 'Ada Obi', email: 'ada@acme.com', message: 'Need a quote' });
+    expect(automation.triggerStageAutomation).toHaveBeenCalledTimes(1);
+    expect(automation.triggerStageAutomation).toHaveBeenCalledWith('w1', 'c1', 'LEAD');
+  });
+
+  it('a repeat submission from the same email does not run the automation again', async () => {
+    const { svc, prisma, automation } = build();
+    prisma.client.findFirst.mockResolvedValue({ id: 'existing', name: 'Ada' });
+    await svc.capture(TOKEN, { email: 'ada@acme.com', message: 'Following up' });
+    expect(automation.triggerStageAutomation).not.toHaveBeenCalled();
+  });
+
+  it('honeypot and rule-blocked submissions never run the automation', async () => {
+    const { svc, prisma, automation } = build();
+    await svc.capture(TOKEN, { email: 'bot@spam.com', _gotcha: 'gotcha' });
+    prisma.leadCaptureLink.findUnique.mockResolvedValue({ ...LINK, requiredText: ['service interest:'] });
+    await svc.capture(TOKEN, { name: 'Bot', email: 'bot@spam.com', message: 'cheap seo' });
+    expect(prisma.client.create).not.toHaveBeenCalled();
+    expect(automation.triggerStageAutomation).not.toHaveBeenCalled();
+  });
+
+  it('an automation failure never breaks the capture', async () => {
+    const { svc, automation } = build();
+    automation.triggerStageAutomation.mockRejectedValue(new Error('email provider down'));
+    await expect(svc.capture(TOKEN, { name: 'Ada', email: 'ada@acme.com' })).resolves.toMatchObject({ created: true });
   });
 
   it('needs a valid email or a phone number', async () => {
