@@ -116,11 +116,18 @@ export default function Sidebar({ onToggle }: { onToggle?: (open: boolean) => vo
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  // Load all workspaces on mount
+  // Load all workspaces on mount, every time: the copy kept in the browser can be stale
+  // (renamed or newly created workspaces), so the server list always wins.
   useEffect(() => {
-    if (workspaces.length === 0) {
-      api.get('/workspace/my').then(res => setWorkspaces(res.data)).catch(() => {});
-    }
+    api.get('/workspace/my')
+      .then(res => {
+        setWorkspaces(res.data);
+        const fresh = (res.data as any[]).find((w) => w.id === workspace?.id);
+        if (fresh && workspace && (fresh.name !== workspace.name || fresh.plan !== workspace.plan)) {
+          setWorkspace({ ...workspace, ...fresh });
+        }
+      })
+      .catch(() => {});
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
