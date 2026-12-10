@@ -7,6 +7,7 @@ import Sidebar from '@/components/layout/Sidebar';
 import Header from '@/components/layout/Header';
 import { useTrialStatus } from '@/hooks/useTrialStatus';
 import Link from 'next/link';
+import api from '@/lib/api';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { user, token, setVerified, logout } = useAuthStore();
@@ -31,10 +32,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     setResending(true);
     setResent(false);
     try {
-      await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/resend-verification`, {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      await api.post('/auth/resend-verification');
       setResent(true);
     } catch {}
     setResending(false);
@@ -45,10 +43,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     setChecking(true);
     setCheckError('');
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      const data = await res.json();
+      // Shared client: refreshes an expired access token and retries.
+      const { data } = await api.get('/auth/me');
       if (data.isVerified) {
         setVerified();
         // store update triggers re-render — dashboard loads automatically
@@ -74,11 +70,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     let stopped = false;
     const sync = async () => {
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/me`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (!res.ok) return;
-        const data = await res.json();
+        const { data } = await api.get('/auth/me');
         if (!stopped && data.isVerified) setVerified();
       } catch {}
     };
