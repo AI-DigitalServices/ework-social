@@ -5,6 +5,7 @@ import PlatformIcon from '@/components/ui/PlatformIcon';
 import { CheckCircle, Plus, Trash2, ExternalLink, RefreshCw, AlertCircle } from 'lucide-react';
 import { useAuthStore } from '@/store/auth.store';
 import api from '@/lib/api';
+import { usePlanLimits } from '@/hooks/usePlanLimits';
 import BlueskyConnectModal from '@/components/settings/BlueskyConnectModal';
 import { ConfirmDialog } from '@/components/patterns';
 import { Dialog } from '@/components/ui';
@@ -42,8 +43,6 @@ const phaseLabels: Record<number, string> = {
   3: '🌍 Phase 3 — Roadmap',
   4: '🔮 Phase 4 — Future',
 };
-
-const MAX_ACCOUNTS = 10;
 
 interface ConnectedAccount {
   id: string;
@@ -150,6 +149,11 @@ function TwitterConnectModal({ onClose }: { onClose: () => void }) {
 export default function SocialAccountsTab() {
   const { workspace, token } = useAuthStore();
   const [accounts, setAccounts] = useState<ConnectedAccount[]>([]);
+  // Real limit from the server (same source as Plan & Billing). No hardcoded number.
+  const { data: planData } = usePlanLimits();
+  const maxAccounts: number | null = planData?.limits?.maxSocialAccounts ?? null;
+  const isUnlimited = maxAccounts !== null && maxAccounts >= 100000;
+  const maxLabel = maxAccounts === null ? '...' : String(maxAccounts);
   const [loading, setLoading] = useState(true);
   const [disconnecting, setDisconnecting] = useState<string | null>(null);
   const [pendingDisconnect, setPendingDisconnect] = useState<{ id: string; name: string } | null>(null);
@@ -303,9 +307,9 @@ export default function SocialAccountsTab() {
       <div className="bg-blue-50 border border-blue-200 rounded-xl p-4 flex items-center justify-between">
         <div>
           <p className="font-semibold text-blue-800">
-            {loading ? '...' : accounts.length} of {MAX_ACCOUNTS} accounts connected
+            {loading ? '...' : accounts.length}{isUnlimited ? '' : ` of ${maxLabel}`} accounts connected
           </p>
-          <p className="text-blue-600 text-sm mt-0.5">Your current plan allows up to {MAX_ACCOUNTS} social accounts</p>
+          <p className="text-blue-600 text-sm mt-0.5">{isUnlimited ? 'Your current plan includes unlimited social accounts' : `Your current plan allows up to ${maxLabel} social accounts`}</p>
         </div>
         <div className="flex items-center gap-3">
           <button
@@ -320,7 +324,7 @@ export default function SocialAccountsTab() {
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
           <div className="w-32 h-2 bg-blue-200 rounded-full overflow-hidden">
-            <div className="h-full bg-blue-600 rounded-full transition-all" style={{ width: `${(accounts.length / MAX_ACCOUNTS) * 100}%` }} />
+            <div className="h-full bg-blue-600 rounded-full transition-all" style={{ width: `${maxAccounts && !isUnlimited ? Math.min(100, (accounts.length / maxAccounts) * 100) : 0}%` }} />
           </div>
         </div>
       </div>
