@@ -82,11 +82,15 @@ export class WorkspaceService {
       include: { subscription: true },
     });
 
-    // Use the HIGHEST plan across all owned workspaces — not an arbitrary "first" one
-    const primaryPlan = getHighestPlan(ownedWorkspaces);
+    // Lifetime (AppSumo) workspaces are sold one per code: they neither count toward the
+    // owner's workspace limit nor lend their plan to workspaces created by hand.
+    const regularOwned = ownedWorkspaces.filter((w) => (w.subscription as any)?.provider !== 'appsumo');
+
+    // Use the HIGHEST plan across the owner's regular workspaces — not an arbitrary "first" one
+    const primaryPlan = getHighestPlan(regularOwned);
     const limit = WORKSPACE_LIMITS[primaryPlan] ?? 1;
 
-    if (ownedWorkspaces.length >= limit) {
+    if (regularOwned.length >= limit) {
       throw new ForbiddenException(
         `Your ${primaryPlan} plan allows up to ${limit} workspace${limit === 1 ? '' : 's'}. Upgrade to create more.`
       );
@@ -103,7 +107,7 @@ export class WorkspaceService {
     const finalSlug = existing ? `${slug}-${Date.now()}` : slug;
 
     // New workspaces inherit the owner's highest existing plan — not a fresh FREE tier
-    const inheritedPlan = getHighestPlan(ownedWorkspaces);
+    const inheritedPlan = getHighestPlan(regularOwned);
 
     const workspace = await this.prisma.workspace.create({
       data: {

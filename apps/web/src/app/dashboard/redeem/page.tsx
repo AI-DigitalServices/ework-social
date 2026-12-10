@@ -8,13 +8,14 @@ import { Loader2, CheckCircle2, AlertTriangle, Gift } from 'lucide-react';
 
 /** Redeem a lifetime-deal code (AppSumo) for the current workspace. */
 export default function RedeemPage() {
-  const { workspace } = useAuthStore();
+  const { workspace, setWorkspace, addWorkspace } = useAuthStore();
   const workspaceId = workspace?.id;
 
   const [code, setCode] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [doneText, setDoneText] = useState('');
+  const [created, setCreated] = useState<any>(null);
 
   // Prefill from ?code= if the link carries it.
   useEffect(() => {
@@ -26,10 +27,18 @@ export default function RedeemPage() {
 
   const handleRedeem = async () => {
     if (!workspaceId || !code.trim()) return;
-    setBusy(true); setError(''); setDoneText('');
+    setBusy(true); setError(''); setDoneText(''); setCreated(null);
     try {
       const res = await api.post(`/redeem/${workspaceId}`, { code: code.trim() });
-      setDoneText(`Done. ${res.data?.planDisplay || 'Your'} plan is now active on this workspace.`);
+      const ws = res.data?.workspace;
+      if (ws?.id) {
+        const entry = { id: ws.id, name: ws.name, slug: ws.slug, plan: ws.plan, isOwner: true, role: 'OWNER' as const };
+        addWorkspace(entry);
+        setCreated(entry);
+        setDoneText(`Done. Your code unlocked a new ${res.data?.planDisplay || ''} lifetime workspace: ${ws.name}.`);
+      } else {
+        setDoneText(`Done. ${res.data?.planDisplay || 'Your'} plan is now active on this workspace.`);
+      }
       setCode('');
     } catch (err: any) {
       setError(err?.response?.data?.message || 'Could not redeem the code. Please try again.');
@@ -71,14 +80,18 @@ export default function RedeemPage() {
         {doneText && (
           <p className="text-sm text-emerald-700 flex items-center gap-1">
             <CheckCircle2 className="w-4 h-4" /> {doneText}{' '}
-            <Link href="/dashboard" className="underline font-semibold">Go to your dashboard</Link>
+            {created ? (
+              <button onClick={() => { setWorkspace(created); window.location.href = '/dashboard'; }} className="underline font-semibold">Switch to it</button>
+            ) : (
+              <Link href="/dashboard" className="underline font-semibold">Go to your dashboard</Link>
+            )}
           </p>
         )}
       </div>
 
       <p className="text-xs text-slate-400">
         The AI Agent includes a small number of runs a month. For more, connect your own Claude key in Settings, Integrations.
-        Only workspace owners and admins can redeem a code.
+        Only workspace owners and admins can redeem a code. Each code unlocks one lifetime workspace: if this workspace already has one, your next code creates a new workspace on your account (up to 3).
       </p>
     </div>
   );
