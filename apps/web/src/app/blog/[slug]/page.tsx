@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import AppSumoPostCard from '@/components/marketing/AppSumoPostCard';
 import { getPublishedPosts, getPost } from '@/content/blog/posts';
 
 export const dynamic = 'force-static';
@@ -189,6 +190,8 @@ export default async function BlogPostPage({ params }: Props) {
             </div>
           </section>
         )}
+
+        <AppSumoPostCard />
 
         {/* Bottom CTA */}
         <div style={{ marginTop: 64, padding: '40px', background: '#0C1524', border: '1px solid #1A2840', borderRadius: 20, textAlign: 'center' }}>
