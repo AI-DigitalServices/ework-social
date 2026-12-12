@@ -54,6 +54,7 @@ export const metadata: Metadata = {
 };
 
 import { PostHogProvider } from "@/lib/posthog-provider";
+import AppSumoBar from "@/components/marketing/AppSumoBar";
 import Script from "next/script";
 
 export default function RootLayout({
@@ -123,7 +124,10 @@ export default function RootLayout({
           data-tolt={process.env.NEXT_PUBLIC_TOLT_KEY || 'pk_EpJ3FYpb7K2ZA6hfdqdABD1P'}
           strategy="afterInteractive"
         />
-        <PostHogProvider>{children}</PostHogProvider>
+        <PostHogProvider>
+          <AppSumoBar />
+          {children}
+        </PostHogProvider>
       </body>
     </html>
   );
