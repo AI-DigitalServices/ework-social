@@ -7,7 +7,7 @@ export default function AppSumoPostCard() {
     <div style={{ marginTop: 56, padding: '28px 32px', background: '#0C1524', border: '1px solid #1E3A5F', borderRadius: 16 }}>
       <a href={APPSUMO_URL} target="_blank" rel="noopener" style={{ display: 'block', marginBottom: 22 }}>
         <img
-          src="/appsumo-deal.png"
+          src="/appsumo-deal.jpg"
           alt="eWork Social on AppSumo: let AI write your social posts, you approve"
           width={1216}
           height={640}
