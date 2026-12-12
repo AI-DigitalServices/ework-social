@@ -5,6 +5,16 @@ export default function AppSumoPostCard() {
   if (!APPSUMO_LIVE) return null;
   return (
     <div style={{ marginTop: 56, padding: '28px 32px', background: '#0C1524', border: '1px solid #1E3A5F', borderRadius: 16 }}>
+      <a href={APPSUMO_URL} target="_blank" rel="noopener" style={{ display: 'block', marginBottom: 22 }}>
+        <img
+          src="/appsumo-deal.png"
+          alt="eWork Social on AppSumo: let AI write your social posts, you approve"
+          width={1216}
+          height={640}
+          loading="lazy"
+          style={{ width: '100%', height: 'auto', borderRadius: 12, display: 'block' }}
+        />
+      </a>
       <p style={{ color: '#60A5FA', fontSize: 12, fontWeight: 700, letterSpacing: 0.6, margin: '0 0 8px', textTransform: 'uppercase' }}>
         Launch deal
       </p>
