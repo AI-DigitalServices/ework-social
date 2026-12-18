@@ -25,6 +25,7 @@ const GLOW_SHADOWS: Record<string, string> = {
   YOUTUBE:   '0 0 14px rgba(255,0,0,0.6)',
   THREADS:   '0 0 14px rgba(120,120,120,0.45)',
   BLUESKY:   '0 0 14px rgba(0,133,255,0.65)',
+  GOOGLE_BUSINESS: '0 0 14px rgba(30,142,90,0.6)',
   PINTEREST: '0 0 14px rgba(230,0,35,0.6)',
   WHATSAPP:  '0 0 14px rgba(37,211,102,0.55)',
   REDDIT:    '0 0 14px rgba(255,69,0,0.6)',
@@ -38,6 +39,7 @@ const RING_CLASSES: Record<string, string> = {
   X:         'ring-slate-200', TIKTOK:    'ring-slate-200',
   YOUTUBE:   'ring-red-200',   THREADS:   'ring-slate-200',
   BLUESKY:   'ring-sky-200',   PINTEREST: 'ring-red-200',
+  GOOGLE_BUSINESS: 'ring-emerald-200',
   WHATSAPP:  'ring-green-200', TELEGRAM:  'ring-sky-200',
   REDDIT:    'ring-orange-200',
 };
@@ -139,6 +141,18 @@ function PlatformSVG({ platform, px }: { platform: string; px: number }) {
           <circle cx="20" cy="20" r="20" fill="#0085FF"/>
           <path d="M20 24c-5-5-13-8-13-14 0-4 4-6 7-4 3 2 5 6 6 8 1-2 3-6 6-8 3-2 7 0 7 4 0 6-8 9-13 14z" fill="white"/>
           <path d="M15 30c2 3 5 4 5 4s3-1 5-4" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round"/>
+        </svg>
+      );
+
+    case 'GOOGLE_BUSINESS':
+      // Neutral storefront glyph on purpose: we don't reuse Google's logo or Business Profile UI.
+      return (
+        <svg width={px} height={px} viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+          <rect width="40" height="40" rx={r} fill="#1E8E5A"/>
+          <path d="M9 15l2.2-6h17.6L31 15" fill="none" stroke="white" strokeWidth="2.2" strokeLinejoin="round"/>
+          <path d="M9 15c0 2 1.6 3.2 3.7 3.2S16.5 17 16.5 15c0 2 1.6 3.2 3.5 3.2S23.5 17 23.5 15c0 2 1.6 3.2 3.7 3.2S31 17 31 15" fill="none" stroke="white" strokeWidth="2.2" strokeLinejoin="round"/>
+          <path d="M11 19v11h18V19" fill="none" stroke="white" strokeWidth="2.2" strokeLinejoin="round"/>
+          <rect x="17" y="23" width="6" height="7" fill="white"/>
         </svg>
       );
 

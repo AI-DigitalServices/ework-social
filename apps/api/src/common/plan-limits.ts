@@ -116,7 +116,7 @@ export const PLAN_LIMITS = {
     analyticsHistoryDays:   180,
 
     // ── Platform access ───────────────────────────────────
-    allowedPlatforms:       ['FACEBOOK', 'INSTAGRAM', 'LINKEDIN', 'TWITTER', 'TIKTOK'],
+    allowedPlatforms:       ['FACEBOOK', 'INSTAGRAM', 'LINKEDIN', 'TWITTER', 'TIKTOK', 'GOOGLE_BUSINESS'],
     twitterEnabled:         true,     // Twitter inbox unlocks at Growth ✅
 
     // ── Scheduling ────────────────────────────────────────
@@ -170,7 +170,7 @@ export const PLAN_LIMITS = {
     analyticsHistoryDays:   365,
 
     // ── Platform access ───────────────────────────────────
-    allowedPlatforms:       ['FACEBOOK', 'INSTAGRAM', 'LINKEDIN', 'TWITTER', 'TIKTOK', 'YOUTUBE'],
+    allowedPlatforms:       ['FACEBOOK', 'INSTAGRAM', 'LINKEDIN', 'TWITTER', 'TIKTOK', 'YOUTUBE', 'GOOGLE_BUSINESS'],
     twitterEnabled:         true,
 
     // ── Scheduling ────────────────────────────────────────
@@ -226,7 +226,7 @@ export const PLAN_LIMITS = {
     maxClients:             999999,
     analyticsHistoryDays:   999999,
 
-    allowedPlatforms:       ['FACEBOOK', 'INSTAGRAM', 'LINKEDIN', 'TWITTER', 'TIKTOK', 'YOUTUBE', 'THREADS', 'BLUESKY'],
+    allowedPlatforms:       ['FACEBOOK', 'INSTAGRAM', 'LINKEDIN', 'TWITTER', 'TIKTOK', 'YOUTUBE', 'THREADS', 'BLUESKY', 'GOOGLE_BUSINESS'],
     twitterEnabled:         true,
 
     watermarkEnabled:           false,

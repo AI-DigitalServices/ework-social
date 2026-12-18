@@ -20,7 +20,11 @@ const COLORS: Record<string, string> = {
   THREADS: '#3A3F4B',
   BLUESKY: '#1185FE',
   WHATSAPP: '#25D366',
+  GOOGLE_BUSINESS: '#1E8E5A',
 };
+
+// Non-brand glyphs (drawn from the solid set).
+const SOLID_GLYPH: Record<string, string> = { GOOGLE_BUSINESS: 'store' };
 
 // Light brand colours need a dark glyph to stay readable.
 const DARK_GLYPH = ['TWITTER', 'TIKTOK'];
@@ -46,6 +50,8 @@ export default function PlatformIcon({ platform, size = 40 }: { platform: string
     >
       {name ? (
         <FontAwesome6 name={name as any} brand size={size * 0.5} color={DARK_GLYPH.includes(platform) ? '#08111B' : '#FFFFFF'} />
+      ) : SOLID_GLYPH[platform] ? (
+        <FontAwesome6 name={SOLID_GLYPH[platform] as any} size={size * 0.5} color="#FFFFFF" />
       ) : null}
     </View>
   );

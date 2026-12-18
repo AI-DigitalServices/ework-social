@@ -34,7 +34,7 @@ const APPROVAL_LABEL: Record<string, string> = {
   REVISION_REQUESTED: 'Changes requested',
 };
 
-const LIMITS: Record<string, number> = { TWITTER: 280, BLUESKY: 300, THREADS: 500, INSTAGRAM: 2200, LINKEDIN: 3000, TIKTOK: 2200, YOUTUBE: 5000, FACEBOOK: 5000 };
+const LIMITS: Record<string, number> = { TWITTER: 280, BLUESKY: 300, THREADS: 500, INSTAGRAM: 2200, LINKEDIN: 3000, TIKTOK: 2200, YOUTUBE: 5000, FACEBOOK: 5000, GOOGLE_BUSINESS: 1500 };
 
 /** Drafts, scheduled posts and failed posts can still be changed. */
 const CHANGEABLE = ['DRAFT', 'SCHEDULED', 'FAILED'];

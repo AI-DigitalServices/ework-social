@@ -151,6 +151,7 @@ export class SocialController {
     if (body.platform === 'LINKEDIN') return this.socialService.publishToLinkedIn(postId);
     if (body.platform === 'TIKTOK') return this.socialService.publishToTikTok(postId);
     if (body.platform === 'YOUTUBE') return this.socialService.publishToYouTube(postId);
+    if (body.platform === 'GOOGLE_BUSINESS') return this.socialService.publishToGoogleBusiness(postId);
     if (body.platform === 'BLUESKY') return this.socialService.publishToBluesky(postId);
     if (body.platform === 'THREADS') return this.socialService.publishToThreads(postId);
     return this.socialService.publishToFacebook(postId);
@@ -190,6 +191,30 @@ export class SocialController {
       return res.redirect(buildOAuthReturnUrl(state, frontendUrl, `success=connected`));
     } catch (err) {
       console.error('YouTube OAuth error:', err);
+      return res.redirect(buildOAuthReturnUrl(state, frontendUrl, `error=failed`));
+    }
+  }
+
+  @Get('gbp/auth-url')
+  @UseGuards(JwtGuard, WorkspaceMemberGuard, ManagerRoleGuard)
+  getGbpAuthUrl(@Query('workspaceId') workspaceId: string, @Req() req: any, @Query('client') client?: string) {
+    return this.socialService.getGbpAuthUrl(workspaceId, req.user.sub, client === 'app' ? 'app' : undefined);
+  }
+
+  @Get('gbp/callback')
+  async gbpCallback(
+    @Query('code') code: string,
+    @Query('state') state: string,
+    @Query('error') error: string,
+    @Res() res: Response,
+  ) {
+    const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
+    if (error) return res.redirect(buildOAuthReturnUrl(state, frontendUrl, `error=cancelled`));
+    try {
+      await this.socialService.handleGbpCallback(code, state);
+      return res.redirect(buildOAuthReturnUrl(state, frontendUrl, `success=connected`));
+    } catch (err) {
+      console.error('Google Business OAuth error:', err);
       return res.redirect(buildOAuthReturnUrl(state, frontendUrl, `error=failed`));
     }
   }

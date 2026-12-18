@@ -264,6 +264,7 @@ enum Platform {
   YOUTUBE
   BLUESKY
   THREADS
+  GOOGLE_BUSINESS
 }
 
 enum PostStatus {

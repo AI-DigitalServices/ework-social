@@ -33,7 +33,7 @@ const HINTS = [
   { id: 'MORE_FORMAL', label: 'More formal' },
   { id: 'MORE_FRIENDLY', label: 'More friendly' },
 ];
-const LIMITS: Record<string, number> = { TWITTER: 280, BLUESKY: 300, THREADS: 500, INSTAGRAM: 2200, LINKEDIN: 3000, TIKTOK: 2200, YOUTUBE: 5000 };
+const LIMITS: Record<string, number> = { TWITTER: 280, BLUESKY: 300, THREADS: 500, INSTAGRAM: 2200, LINKEDIN: 3000, TIKTOK: 2200, YOUTUBE: 5000, GOOGLE_BUSINESS: 1500 };
 
 export default function Idea() {
   const router = useRouter();

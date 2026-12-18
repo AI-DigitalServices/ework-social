@@ -6,7 +6,8 @@ export type OAuthProvider =
   | 'linkedin-org'
   | 'youtube'
   | 'tiktok'
-  | 'threads';
+  | 'threads'
+  | 'gbp';
 
 const STATE_TTL_MS = 10 * 60 * 1000;
 

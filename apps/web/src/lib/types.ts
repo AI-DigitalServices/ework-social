@@ -14,7 +14,8 @@ export type Platform =
   | 'TIKTOK'
   | 'YOUTUBE'
   | 'THREADS'
-  | 'BLUESKY';
+  | 'BLUESKY'
+  | 'GOOGLE_BUSINESS';
 
 export type PostStatus =
   | 'DRAFT'

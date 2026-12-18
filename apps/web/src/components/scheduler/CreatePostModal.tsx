@@ -20,6 +20,7 @@ const platformLimits: Record<string, { limit: number; label: string }> = {
   YOUTUBE:   { limit: 5000,  label: 'YouTube' },
   THREADS:   { limit: 500,   label: 'Threads' },
   BLUESKY:   { limit: 300,   label: 'Bluesky' },
+  GOOGLE_BUSINESS: { limit: 1500, label: 'Google Business' },
 };
 
 const platformTips: Record<string, string> = {
@@ -29,6 +30,7 @@ const platformTips: Record<string, string> = {
   LINKEDIN:  'Professional tone. Start with a hook. Add value before the CTA.',
   TIKTOK:    'Casual & fun. Use trending sounds references & hashtags.',
   YOUTUBE:   'Front-load keywords. Include timestamps & links in description.',
+  GOOGLE_BUSINESS: 'Short, local and useful: offers, news, new listings. Max 1,500 chars. One JPG/PNG image is used.',
 };
 
 const bestTimes: Record<string, { times: string[]; days: string; tip: string }> = {

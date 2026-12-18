@@ -217,6 +217,8 @@ export class SchedulerService {
           await this.socialService.publishToTikTok(post.id);
         } else if (platform === 'YOUTUBE') {
           await this.socialService.publishToYouTube(post.id);
+        } else if (platform === 'GOOGLE_BUSINESS') {
+          await this.socialService.publishToGoogleBusiness(post.id);
         } else if (platform === 'TWITTER') {
           await this.twitterService.publishTweet(post.id);
         } else {
@@ -321,6 +323,7 @@ export class SchedulerService {
       if (platform === 'BLUESKY')   return this.socialService.publishToBluesky(postId);
       if (platform === 'TIKTOK')    return this.socialService.publishToTikTok(postId);
       if (platform === 'YOUTUBE')   return this.socialService.publishToYouTube(postId);
+      if (platform === 'GOOGLE_BUSINESS') return this.socialService.publishToGoogleBusiness(postId);
       if (platform === 'TWITTER')   return this.twitterService.publishTweet(postId);
       return null;
     };

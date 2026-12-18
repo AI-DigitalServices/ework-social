@@ -14,7 +14,7 @@ import { colors, platformColors, radius, space } from '../../theme';
 
 type Idea = { id: string; idea: string; content: string; platform: string | null; createdAt: string };
 
-const LIMITS: Record<string, number> = { TWITTER: 280, BLUESKY: 300, THREADS: 500, INSTAGRAM: 2200, LINKEDIN: 3000, TIKTOK: 2200, YOUTUBE: 5000 };
+const LIMITS: Record<string, number> = { TWITTER: 280, BLUESKY: 300, THREADS: 500, INSTAGRAM: 2200, LINKEDIN: 3000, TIKTOK: 2200, YOUTUBE: 5000, GOOGLE_BUSINESS: 1500 };
 
 export default function Ideas() {
   const router = useRouter();

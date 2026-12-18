@@ -7,6 +7,13 @@ import { createCipheriv, createDecipheriv, randomBytes } from 'crypto';
 import { PostHogService } from '../analytics/posthog.service';
 
 import { signOAuthState, verifyOAuthState } from './oauth-state.util';
+import {
+  buildGbpPostPayload,
+  gbpLocationPath,
+  isGbpEnabled,
+  isGbpLocationPath,
+  GBP_MAX_LOCATIONS_PER_CONNECT,
+} from './google-business.util';
 
 @Injectable()
 export class SocialService {
@@ -1306,6 +1313,183 @@ export class SocialService {
     }
   }
 
+
+  // ─── Google Business Profile ────────────────────────────────────────────────
+  // Dormant until GBP_ENABLED=true (set only after Google approves the Cloud project).
+  // Uses the same Google OAuth client as YouTube unless GBP_CLIENT_ID/SECRET are set.
+  // Each connected location is one SocialAccount; accountId = "accounts/X/locations/Y".
+  private gbpClient() {
+    return {
+      clientId: this.config.get('GBP_CLIENT_ID') || this.config.get('YOUTUBE_CLIENT_ID'),
+      clientSecret: this.config.get('GBP_CLIENT_SECRET') || this.config.get('YOUTUBE_CLIENT_SECRET'),
+      redirectUri: this.config.get('GBP_REDIRECT_URI'),
+    };
+  }
+
+  private assertGbpEnabled() {
+    if (!isGbpEnabled(this.config.get('GBP_ENABLED'))) {
+      throw new BadRequestException('Google Business Profile is not available yet.');
+    }
+  }
+
+  getGbpAuthUrl(workspaceId: string, userId: string, client?: 'app') {
+    this.assertGbpEnabled();
+    const { clientId, redirectUri } = this.gbpClient();
+    const state = signOAuthState('gbp', workspaceId, userId, undefined, client);
+    const scope = 'https://www.googleapis.com/auth/business.manage';
+    return {
+      url: `https://accounts.google.com/o/oauth2/v2/auth?client_id=${clientId}&redirect_uri=${encodeURIComponent(redirectUri)}&scope=${encodeURIComponent(scope)}&state=${state}&response_type=code&access_type=offline&prompt=consent`,
+    };
+  }
+
+  async handleGbpCallback(code: string, state: string) {
+    this.assertGbpEnabled();
+    const { clientId, clientSecret, redirectUri } = this.gbpClient();
+
+    let workspaceId: string;
+    try {
+      workspaceId = verifyOAuthState('gbp', state).workspaceId;
+    } catch {
+      throw new BadRequestException('Invalid state parameter');
+    }
+
+    let accessToken: string;
+    let refreshToken: string;
+    try {
+      const tokenRes = await axios.post(
+        'https://oauth2.googleapis.com/token',
+        new URLSearchParams({
+          code,
+          client_id: clientId,
+          client_secret: clientSecret,
+          redirect_uri: redirectUri,
+          grant_type: 'authorization_code',
+        }).toString(),
+        { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
+      );
+      accessToken = tokenRes.data.access_token;
+      refreshToken = tokenRes.data.refresh_token;
+    } catch (err: any) {
+      throw new BadRequestException('Google Business token exchange failed: ' + JSON.stringify(err?.response?.data));
+    }
+    if (!refreshToken) {
+      throw new BadRequestException('Google did not grant offline access. Remove eWork Social from your Google account permissions and connect again.');
+    }
+
+    const auth = { Authorization: `Bearer ${accessToken}` };
+    let accounts: any[] = [];
+    try {
+      const accRes = await axios.get('https://mybusinessaccountmanagement.googleapis.com/v1/accounts', { headers: auth });
+      accounts = accRes.data?.accounts ?? [];
+    } catch (err: any) {
+      throw new BadRequestException('Could not list your Google Business accounts: ' + JSON.stringify(err?.response?.data));
+    }
+
+    const connectedAccounts: any[] = [];
+    for (const acc of accounts) {
+      if (connectedAccounts.length >= GBP_MAX_LOCATIONS_PER_CONNECT) break;
+      let locations: any[] = [];
+      try {
+        const locRes = await axios.get(
+          `https://mybusinessbusinessinformation.googleapis.com/v1/${acc.name}/locations`,
+          { headers: auth, params: { readMask: 'name,title', pageSize: 100 } },
+        );
+        locations = locRes.data?.locations ?? [];
+      } catch (err: any) {
+        this.logger.warn(`GBP: could not list locations for ${acc.name}: ${JSON.stringify(err?.response?.data)}`);
+        continue;
+      }
+      for (const loc of locations) {
+        if (connectedAccounts.length >= GBP_MAX_LOCATIONS_PER_CONNECT) break;
+        const path = gbpLocationPath(acc.name, loc.name);
+        const row = await this.prisma.socialAccount.upsert({
+          where: { workspaceId_platform_accountId: { workspaceId, platform: 'GOOGLE_BUSINESS', accountId: path } },
+          update: { accountName: loc.title || 'Google Business location', accessToken: this.encryptToken(accessToken), refreshToken: this.encryptToken(refreshToken), isActive: true },
+          create: { workspaceId, platform: 'GOOGLE_BUSINESS', accountId: path, accountName: loc.title || 'Google Business location', accessToken: this.encryptToken(accessToken), refreshToken: this.encryptToken(refreshToken), isActive: true },
+        });
+        connectedAccounts.push(row);
+      }
+    }
+
+    if (connectedAccounts.length === 0) {
+      throw new BadRequestException('no_locations — no Google Business Profile locations found on this Google account.');
+    }
+
+    this.posthog.capture(workspaceId, 'social_account_connected', { platform: 'GOOGLE_BUSINESS', locations: connectedAccounts.length });
+    return {
+      success: true,
+      connectedAccounts,
+      message: `${connectedAccounts.length} Google Business location(s) connected`,
+    };
+  }
+
+  private async refreshGbpToken(socialAccountId: string): Promise<string> {
+    const account = await this.prisma.socialAccount.findUnique({ where: { id: socialAccountId } });
+    if (!account?.refreshToken) throw new BadRequestException('No refresh token available for this Google Business location');
+    const { clientId, clientSecret } = this.gbpClient();
+    try {
+      const tokenRes = await axios.post(
+        'https://oauth2.googleapis.com/token',
+        new URLSearchParams({
+          client_id: clientId,
+          client_secret: clientSecret,
+          refresh_token: this.decryptToken(account.refreshToken),
+          grant_type: 'refresh_token',
+        }).toString(),
+        { headers: { 'Content-Type': 'application/x-www-form-urlencoded' } },
+      );
+      const newAccessToken = tokenRes.data.access_token;
+      await this.prisma.socialAccount.update({
+        where: { id: socialAccountId },
+        data: { accessToken: this.encryptToken(newAccessToken) },
+      });
+      return newAccessToken;
+    } catch (err: any) {
+      throw new BadRequestException('Failed to refresh Google Business token: ' + JSON.stringify(err?.response?.data));
+    }
+  }
+
+  async publishToGoogleBusiness(postId: string) {
+    const post = await this.prisma.post.findUnique({
+      where: { id: postId },
+      include: { socialAccount: true },
+    });
+    if (!post || !post.socialAccount?.refreshToken) throw new BadRequestException('Post or account not found');
+
+    const fail = async (message: string): Promise<never> => {
+      await this.prisma.post.update({ where: { id: postId }, data: { status: 'FAILED', errorMessage: message } });
+      throw new BadRequestException(message);
+    };
+
+    const locationPath = post.socialAccount.accountId;
+    if (!isGbpLocationPath(locationPath)) {
+      return fail('This Google Business location needs to be reconnected.');
+    }
+
+    let payload: ReturnType<typeof buildGbpPostPayload>;
+    try {
+      payload = buildGbpPostPayload(post.content, post.mediaUrls);
+    } catch (err: any) {
+      return fail(err?.message || 'Invalid Google Business post');
+    }
+
+    try {
+      const accessToken = await this.refreshGbpToken(post.socialAccount.id);
+      const res = await axios.post(
+        `https://mybusiness.googleapis.com/v4/${locationPath}/localPosts`,
+        payload,
+        { headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' } },
+      );
+      const externalId = res.data?.name;
+      await this.prisma.post.update({
+        where: { id: postId },
+        data: { status: 'PUBLISHED', externalId, errorMessage: null },
+      });
+      return { success: true, postName: externalId, url: res.data?.searchUrl };
+    } catch (err: any) {
+      return fail(err?.response?.data?.error?.message || err?.message || 'Failed to publish to Google Business Profile');
+    }
+  }
 
   getTikTokAuthUrl(workspaceId: string, userId: string, client?: 'app') {
     const clientKey = this.config.get('TIKTOK_CLIENT_KEY');

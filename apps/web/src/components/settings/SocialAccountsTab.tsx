@@ -10,7 +10,7 @@ import BlueskyConnectModal from '@/components/settings/BlueskyConnectModal';
 import { ConfirmDialog } from '@/components/patterns';
 import { Dialog } from '@/components/ui';
 
-const platforms = [
+const allPlatforms = [
   { id: 'facebook',  name: 'Facebook',          description: 'Pages, posts, analytics & auto-responder',        phase: 1, apiPlatform: 'FACEBOOK'  },
   { id: 'instagram', name: 'Instagram',          description: 'Feed, Reels, Stories & DM auto-responder',        phase: 1, apiPlatform: 'INSTAGRAM' },
   { id: 'linkedin',  name: 'LinkedIn',           description: 'Company pages & personal profiles',               phase: 1, apiPlatform: 'LINKEDIN'  },
@@ -18,12 +18,17 @@ const platforms = [
   { id: 'twitter',   name: 'Twitter / X',        description: '@Mentions pulled into inbox every 10 min — free', phase: 1, apiPlatform: 'TWITTER'   },
   { id: 'tiktok',    name: 'TikTok',             description: 'Video posts & analytics',                         phase: 1, apiPlatform: 'TIKTOK'    },
   { id: 'youtube',   name: 'YouTube',            description: 'Videos, shorts & channel analytics',              phase: 1, apiPlatform: 'YOUTUBE'   },
+  { id: 'google-business', name: 'Google Business Profile', description: 'Post updates to your Google Search & Maps listing', phase: 1, apiPlatform: 'GOOGLE_BUSINESS' },
   { id: 'threads',   name: 'Threads',            description: 'Posts, replies & growing Meta audience',          phase: 1, apiPlatform: 'THREADS'   },
   { id: 'pinterest', name: 'Pinterest',          description: 'Pins, boards & analytics',                        phase: 3, apiPlatform: 'PINTEREST' },
   { id: 'whatsapp',  name: 'WhatsApp Business',  description: 'Broadcasts & auto-responder',                     phase: 3, apiPlatform: 'WHATSAPP'  },
   { id: 'telegram',  name: 'Telegram',           description: 'Channel posts & bot auto-responder',              phase: 4, apiPlatform: 'TELEGRAM'  },
   { id: 'reddit',    name: 'Reddit',             description: 'Subreddit posts & community management',          phase: 4, apiPlatform: 'REDDIT'    },
 ];
+
+// Hidden until Google approves our API project (flip NEXT_PUBLIC_GBP_ENABLED=true on Vercel).
+const GBP_ON = process.env.NEXT_PUBLIC_GBP_ENABLED === 'true';
+const platforms = allPlatforms.filter((p) => p.id !== 'google-business' || GBP_ON);
 
 const platformColors: Record<string, { border: string; bg: string; text: string; badge: string }> = {
   FACEBOOK:  { border: 'border-blue-200',  bg: 'bg-blue-50',  text: 'text-blue-700',  badge: 'bg-blue-100 text-blue-700' },
@@ -32,6 +37,7 @@ const platformColors: Record<string, { border: string; bg: string; text: string;
   TWITTER:   { border: 'border-slate-300', bg: 'bg-slate-50', text: 'text-slate-800', badge: 'bg-slate-100 text-slate-800' },
   TIKTOK:    { border: 'border-slate-300', bg: 'bg-slate-50', text: 'text-slate-900', badge: 'bg-slate-100 text-slate-900' },
   YOUTUBE:   { border: 'border-red-200',   bg: 'bg-red-50',   text: 'text-red-600',   badge: 'bg-red-100 text-red-600' },
+  GOOGLE_BUSINESS: { border: 'border-emerald-200', bg: 'bg-emerald-50', text: 'text-emerald-700', badge: 'bg-emerald-100 text-emerald-700' },
   BLUESKY:   { border: 'border-sky-200',   bg: 'bg-sky-50',   text: 'text-sky-700',   badge: 'bg-sky-100 text-sky-700' },
   THREADS:   { border: 'border-slate-300',  bg: 'bg-slate-50',  text: 'text-slate-800',  badge: 'bg-slate-100 text-slate-800' },
   default:   { border: 'border-slate-200', bg: 'bg-slate-50', text: 'text-slate-700', badge: 'bg-slate-100 text-slate-700' },
@@ -226,12 +232,13 @@ export default function SocialAccountsTab() {
     if (!workspace?.id || !token) return;
     if (platformId === 'bluesky') { setShowBlueskyModal(true); return; }
     if (platformId === 'twitter') { setShowTwitterModal(true); return; }
-    if (!['facebook', 'instagram', 'linkedin', 'tiktok', 'youtube', 'threads'].includes(platformId)) return;
+    if (!['facebook', 'instagram', 'linkedin', 'tiktok', 'youtube', 'threads', 'google-business'].includes(platformId)) return;
     try {
       const authUrlEndpoint = 
         platformId === 'linkedin' ? 'linkedin/auth-url' :
         platformId === 'tiktok' ? 'tiktok/auth-url' :
         platformId === 'youtube' ? 'youtube/auth-url' :
+        platformId === 'google-business' ? 'gbp/auth-url' :
         platformId === 'threads' ? 'threads/auth-url' :
         'facebook/auth-url';
       const res = await fetch(
