@@ -324,9 +324,17 @@ export class SocialService {
   }
 
   async disconnectAccount(accountId: string, workspaceId: string) {
+    const existing = await this.prisma.socialAccount.findFirst({
+      where: { id: accountId, workspaceId },
+      select: { platform: true },
+    });
+    // Google Business: also drop the refresh token so we hold no way back into the profile.
+    const isGbp = existing?.platform === 'GOOGLE_BUSINESS';
     await this.prisma.socialAccount.updateMany({
       where: { id: accountId, workspaceId },
-      data: { isActive: false, accessToken: null },
+      data: isGbp
+        ? { isActive: false, accessToken: null, refreshToken: null }
+        : { isActive: false, accessToken: null },
     });
     return { success: true };
   }
