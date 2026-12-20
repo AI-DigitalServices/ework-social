@@ -152,6 +152,80 @@ function TwitterConnectModal({ onClose }: { onClose: () => void }) {
   );
 }
 
+/* ── Google Business: choose which locations to connect ───── */
+function GbpPickModal({ remaining, onClose, onDone }: { remaining: number | null; onClose: () => void; onDone: (n: number) => void }) {
+  const { workspace } = useAuthStore();
+  const [items, setItems] = useState<{ id: string; accountName: string }[] | null>(null);
+  const [picked, setPicked] = useState<string[]>([]);
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!workspace?.id) return;
+    api.get(`/social/gbp/pending?workspaceId=${workspace.id}`)
+      .then((res) => {
+        const list: { id: string; accountName: string }[] = res.data || [];
+        setItems(list);
+        const cap = remaining === null ? list.length : Math.max(0, remaining);
+        setPicked(list.slice(0, cap).map((i) => i.id));
+      })
+      .catch(() => setError('Could not load your locations. Please connect again.'));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [workspace?.id]);
+
+  const full = remaining !== null && picked.length >= remaining;
+  const toggle = (id: string) =>
+    setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : full ? p : [...p, id]));
+
+  const submit = async (ids: string[]) => {
+    if (!workspace?.id) return;
+    setSaving(true);
+    setError('');
+    try {
+      const res = await api.post('/social/gbp/confirm', { workspaceId: workspace.id, accountIds: ids });
+      onDone(res.data?.connected ?? 0);
+    } catch {
+      setError('Could not save your choice. Please try again.');
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Dialog bare open onOpenChange={(o) => { if (!o && !saving) submit([]); }} title="Choose Google Business locations">
+      <div style={{ background: '#fff', borderRadius: 20, padding: 28, width: 440, maxWidth: '92vw', boxShadow: '0 24px 64px rgba(0,0,0,0.2)' }}>
+        <h3 style={{ fontSize: 17, fontWeight: 800, color: '#1E293B', marginBottom: 4 }}>Choose locations to connect</h3>
+        <p style={{ fontSize: 12, color: '#64748B', marginBottom: 16 }}>
+          Pick the Google Business Profiles you want to post to from eWork Social. You can disconnect any of them later.
+          {remaining !== null ? ` Your plan has room for ${Math.max(0, remaining)} more account(s).` : ''}
+        </p>
+        {error && <p style={{ fontSize: 12, color: '#DC2626', marginBottom: 12 }}>{error}</p>}
+        {items === null && !error && <p style={{ fontSize: 13, color: '#64748B' }}>Loading…</p>}
+        {items !== null && items.length === 0 && <p style={{ fontSize: 13, color: '#64748B' }}>No locations waiting. Connect again to refresh the list.</p>}
+        <div style={{ maxHeight: 280, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {(items || []).map((i) => {
+            const on = picked.includes(i.id);
+            const blocked = !on && full;
+            return (
+              <label key={i.id} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '10px 12px', border: `1.5px solid ${on ? '#1E8E5A' : '#E2E8F0'}`, borderRadius: 12, background: on ? '#F0FDF4' : '#fff', opacity: blocked ? 0.5 : 1, cursor: blocked ? 'not-allowed' : 'pointer' }}>
+                <input type="checkbox" checked={on} disabled={blocked || saving} onChange={() => toggle(i.id)} />
+                <span style={{ fontSize: 13, fontWeight: 600, color: '#1E293B' }}>{i.accountName}</span>
+              </label>
+            );
+          })}
+        </div>
+        <div style={{ display: 'flex', gap: 10, marginTop: 20 }}>
+          <button onClick={() => submit([])} disabled={saving} style={{ flex: 1, padding: 11, borderRadius: 12, border: '1.5px solid #E2E8F0', background: '#F8FAFC', color: '#64748B', fontWeight: 700, fontSize: 13, cursor: 'pointer' }}>
+            Cancel
+          </button>
+          <button onClick={() => submit(picked)} disabled={saving || picked.length === 0} style={{ flex: 2, padding: 11, borderRadius: 12, border: 'none', background: saving || picked.length === 0 ? '#E2E8F0' : '#1E8E5A', color: saving || picked.length === 0 ? '#94A3B8' : '#fff', fontWeight: 800, fontSize: 13, cursor: saving || picked.length === 0 ? 'not-allowed' : 'pointer' }}>
+            {saving ? 'Saving…' : `Connect ${picked.length} location${picked.length === 1 ? '' : 's'}`}
+          </button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
 export default function SocialAccountsTab() {
   const { workspace, token } = useAuthStore();
   const [accounts, setAccounts] = useState<ConnectedAccount[]>([]);
@@ -167,6 +241,7 @@ export default function SocialAccountsTab() {
   const [toast, setToast] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [showBlueskyModal, setShowBlueskyModal] = useState(false);
   const [showTwitterModal, setShowTwitterModal] = useState(false);
+  const [showGbpPick, setShowGbpPick] = useState(false);
 
   const showToast = (type: 'success' | 'error', message: string) => {
     setToast({ type, message });
@@ -194,6 +269,11 @@ export default function SocialAccountsTab() {
     const params = new URLSearchParams(window.location.search);
     const success = params.get('success');
     const error = params.get('error');
+    if (params.get('gbp') === 'pick') {
+      setShowGbpPick(true);
+      window.history.replaceState({}, '', window.location.pathname + '?tab=social');
+      return;
+    }
     if (success === 'connected') {
       showToast('success', '✅ Account connected! Your mentions will appear in the Engagement Hub shortly.');
       window.history.replaceState({}, '', window.location.pathname + '?tab=social');
@@ -423,6 +503,18 @@ export default function SocialAccountsTab() {
       {showTwitterModal && (
         <TwitterConnectModal
           onClose={() => setShowTwitterModal(false)}
+        />
+      )}
+
+      {showGbpPick && (
+        <GbpPickModal
+          remaining={maxAccounts === null || isUnlimited ? null : Math.max(0, maxAccounts - accounts.length)}
+          onClose={() => setShowGbpPick(false)}
+          onDone={(n) => {
+            setShowGbpPick(false);
+            loadAccounts();
+            if (n > 0) showToast('success', `✅ ${n} Google Business location(s) connected.`);
+          }}
         />
       )}
 

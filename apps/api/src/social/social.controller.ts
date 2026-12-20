@@ -201,6 +201,18 @@ export class SocialController {
     return this.socialService.getGbpAuthUrl(workspaceId, req.user.sub, client === 'app' ? 'app' : undefined);
   }
 
+  @Get('gbp/pending')
+  @UseGuards(JwtGuard, WorkspaceMemberGuard, ManagerRoleGuard)
+  listGbpPending(@Query('workspaceId') workspaceId: string) {
+    return this.socialService.listGbpPending(workspaceId);
+  }
+
+  @Post('gbp/confirm')
+  @UseGuards(JwtGuard, WorkspaceMemberGuard, ManagerRoleGuard)
+  confirmGbp(@Body() body: { workspaceId: string; accountIds: string[] }) {
+    return this.socialService.confirmGbpLocations(body.workspaceId, body.accountIds);
+  }
+
   @Get('gbp/callback')
   async gbpCallback(
     @Query('code') code: string,
@@ -211,8 +223,8 @@ export class SocialController {
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:3000';
     if (error) return res.redirect(buildOAuthReturnUrl(state, frontendUrl, `error=cancelled`));
     try {
-      await this.socialService.handleGbpCallback(code, state);
-      return res.redirect(buildOAuthReturnUrl(state, frontendUrl, `success=connected`));
+      const result = await this.socialService.handleGbpCallback(code, state);
+      return res.redirect(buildOAuthReturnUrl(state, frontendUrl, result.pending > 0 ? `gbp=pick` : `success=connected`));
     } catch (err) {
       console.error('Google Business OAuth error:', err);
       return res.redirect(buildOAuthReturnUrl(state, frontendUrl, `error=failed`));

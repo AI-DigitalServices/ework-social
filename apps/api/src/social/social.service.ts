@@ -1393,9 +1393,16 @@ export class SocialService {
       throw new BadRequestException('Could not list your Google Business accounts: ' + JSON.stringify(err?.response?.data));
     }
 
-    const connectedAccounts: any[] = [];
+    // Locations are held as PENDING (inactive) until the user picks which ones to connect.
+    // Any earlier unconfirmed picks are discarded first.
+    await this.prisma.socialAccount.deleteMany({
+      where: { workspaceId, platform: 'GOOGLE_BUSINESS', isActive: false, refreshToken: { not: null } },
+    });
+
+    const found: any[] = [];
+    const apiErrors: string[] = [];
     for (const acc of accounts) {
-      if (connectedAccounts.length >= GBP_MAX_LOCATIONS_PER_CONNECT) break;
+      if (found.length >= GBP_MAX_LOCATIONS_PER_CONNECT) break;
       let locations: any[] = [];
       try {
         const locRes = await axios.get(
@@ -1404,31 +1411,74 @@ export class SocialService {
         );
         locations = locRes.data?.locations ?? [];
       } catch (err: any) {
-        this.logger.warn(`GBP: could not list locations for ${acc.name}: ${JSON.stringify(err?.response?.data)}`);
+        const reason = err?.response?.data?.error?.message || err?.message || 'unknown error';
+        this.logger.warn(`GBP: could not list locations for ${acc.name}: ${reason}`);
+        apiErrors.push(reason);
         continue;
       }
       for (const loc of locations) {
-        if (connectedAccounts.length >= GBP_MAX_LOCATIONS_PER_CONNECT) break;
+        if (found.length >= GBP_MAX_LOCATIONS_PER_CONNECT) break;
         const path = gbpLocationPath(acc.name, loc.name);
+        const title = loc.title || 'Google Business location';
         const row = await this.prisma.socialAccount.upsert({
           where: { workspaceId_platform_accountId: { workspaceId, platform: 'GOOGLE_BUSINESS', accountId: path } },
-          update: { accountName: loc.title || 'Google Business location', accessToken: this.encryptToken(accessToken), refreshToken: this.encryptToken(refreshToken), isActive: true },
-          create: { workspaceId, platform: 'GOOGLE_BUSINESS', accountId: path, accountName: loc.title || 'Google Business location', accessToken: this.encryptToken(accessToken), refreshToken: this.encryptToken(refreshToken), isActive: true },
+          // Already-connected locations stay connected (tokens refreshed); new ones start pending.
+          update: { accountName: title, accessToken: this.encryptToken(accessToken), refreshToken: this.encryptToken(refreshToken) },
+          create: { workspaceId, platform: 'GOOGLE_BUSINESS', accountId: path, accountName: title, accessToken: this.encryptToken(accessToken), refreshToken: this.encryptToken(refreshToken), isActive: false },
         });
-        connectedAccounts.push(row);
+        found.push(row);
       }
     }
 
-    if (connectedAccounts.length === 0) {
+    if (found.length === 0) {
+      if (apiErrors.length > 0) {
+        throw new BadRequestException(`gbp_api_error — Google rejected the request: ${apiErrors[0]}`);
+      }
       throw new BadRequestException('no_locations — no Google Business Profile locations found on this Google account.');
     }
 
-    this.posthog.capture(workspaceId, 'social_account_connected', { platform: 'GOOGLE_BUSINESS', locations: connectedAccounts.length });
+    const pending = found.filter((r) => !r.isActive).length;
     return {
       success: true,
-      connectedAccounts,
-      message: `${connectedAccounts.length} Google Business location(s) connected`,
+      pending,
+      found: found.length,
+      message: pending > 0 ? `${pending} location(s) ready to choose` : 'Google Business reconnected',
     };
+  }
+
+  async listGbpPending(workspaceId: string) {
+    this.assertGbpEnabled();
+    // Unconfirmed picks expire after an hour so we never keep tokens for locations nobody chose.
+    await this.prisma.socialAccount.deleteMany({
+      where: {
+        workspaceId, platform: 'GOOGLE_BUSINESS', isActive: false, refreshToken: { not: null },
+        updatedAt: { lt: new Date(Date.now() - 60 * 60 * 1000) },
+      },
+    });
+    return this.prisma.socialAccount.findMany({
+      where: { workspaceId, platform: 'GOOGLE_BUSINESS', isActive: false, refreshToken: { not: null } },
+      select: { id: true, accountName: true },
+      orderBy: { accountName: 'asc' },
+    });
+  }
+
+  /** Activates the chosen pending locations and deletes every other pending one (tokens included). */
+  async confirmGbpLocations(workspaceId: string, accountIds: string[]) {
+    this.assertGbpEnabled();
+    const ids = (Array.isArray(accountIds) ? accountIds : [])
+      .filter((i) => typeof i === 'string')
+      .slice(0, GBP_MAX_LOCATIONS_PER_CONNECT);
+    const pendingWhere = {
+      workspaceId, platform: 'GOOGLE_BUSINESS' as const, isActive: false, refreshToken: { not: null },
+    };
+    const activated = ids.length
+      ? await this.prisma.socialAccount.updateMany({ where: { ...pendingWhere, id: { in: ids } }, data: { isActive: true } })
+      : { count: 0 };
+    await this.prisma.socialAccount.deleteMany({ where: pendingWhere });
+    if (activated.count > 0) {
+      this.posthog.capture(workspaceId, 'social_account_connected', { platform: 'GOOGLE_BUSINESS', locations: activated.count });
+    }
+    return { success: true, connected: activated.count };
   }
 
   private async refreshGbpToken(socialAccountId: string): Promise<string> {
