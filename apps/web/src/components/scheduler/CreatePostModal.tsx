@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { X, Calendar, Send, FileText, Clock, Zap, CheckCircle, Copy, Lock, ImagePlus, Trash2, Film, Sparkles, FolderOpen, Smartphone } from 'lucide-react';
 import AiCaptionDrawer from '@/components/scheduler/AiCaptionDrawer';
 import { createPostAction, publishNowAction } from '@/actions/scheduler.actions';
@@ -22,6 +22,41 @@ const platformLimits: Record<string, { limit: number; label: string }> = {
   BLUESKY:   { limit: 300,   label: 'Bluesky' },
   GOOGLE_BUSINESS: { limit: 1500, label: 'Google Business' },
 };
+
+/* ── Google Business post checks (Google's photo guidelines + posts policy) ── */
+type GbpMediaIssue = { level: 'block' | 'note'; msg: string };
+const GBP_REGULATED = /\b(alcohol|beer|wine|vodka|whisk(?:e)?y|tobacco|cigarettes?|vape|casino|betting|gambling|forex|firearms?|fireworks|cannabis|prescription|loans?)\b/i;
+
+const hasPhoneNumber = (text: string) =>
+  (text.match(/\+?\d[\d\s().-]{7,}\d/g) || []).some((m) => m.replace(/\D/g, '').length >= 9);
+
+async function checkGbpUrl(url: string): Promise<GbpMediaIssue | null> {
+  if (/\.(mp4|mov|avi|webm)(\?.*)?$/i.test(url)) {
+    return { level: 'note', msg: 'Google Business posts use one photo, so this video will be skipped.' };
+  }
+  if (!/\.(jpe?g|png)(\?.*)?$/i.test(url)) {
+    return { level: 'block', msg: 'Google Business only accepts JPG or PNG images.' };
+  }
+  try {
+    const head = await fetch(url, { method: 'HEAD' });
+    const len = Number(head.headers.get('content-length') || 0);
+    if (len > 0 && len < 10 * 1024) return { level: 'block', msg: 'This image is under 10 KB. Google needs 10 KB to 5 MB.' };
+    if (len > 5 * 1024 * 1024) return { level: 'block', msg: 'This image is over 5 MB. Google needs 10 KB to 5 MB.' };
+  } catch {
+    /* size unknown (e.g. HEAD not allowed): rely on the other checks */
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const min = Math.min(img.naturalWidth, img.naturalHeight);
+      if (min < 250) resolve({ level: 'block', msg: `This image is ${img.naturalWidth}×${img.naturalHeight}. Google's minimum is 250×250.` });
+      else if (min < 720) resolve({ level: 'note', msg: `An image under 720×720 works but may look soft on Google.` });
+      else resolve(null);
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
 
 const platformTips: Record<string, string> = {
   TWITTER:   'Keep it punchy. Use hashtags wisely. Max 280 chars.',
@@ -79,10 +114,36 @@ export default function CreatePostModal({ accounts, onClose, onCreated }: Props)
   const [showAssetPicker, setShowAssetPicker] = useState(false);
   const [showAiDrawer, setShowAiDrawer] = useState(false);
   const [aspectWarnings, setAspectWarnings] = useState<string[]>([]);
+  const [gbpMedia, setGbpMedia] = useState<Record<string, GbpMediaIssue>>({});
+  const gbpChecked = useRef<Set<string>>(new Set());
 
   const selectedAccounts = accounts.filter(a => selectedAccountIds.includes(a.id));
   const instagramSelected = selectedAccounts.some(a => a.platform === 'INSTAGRAM');
   const instagramNeedsImage = instagramSelected && mediaUrls.length === 0;
+
+  // Google Business guidance: only active when a Google Business location is selected.
+  const gbpSelected = selectedAccounts.some(a => a.platform === 'GOOGLE_BUSINESS');
+  const gbpText = selectedAccounts.filter(a => a.platform === 'GOOGLE_BUSINESS').map(a => contentMap[a.id] || '').join('\n');
+  const gbpBlockMsgs = gbpSelected
+    ? Array.from(new Set(mediaUrls.filter(u => gbpMedia[u]?.level === 'block').map(u => gbpMedia[u].msg)))
+    : [];
+  const gbpNotes: string[] = [];
+  if (gbpSelected) {
+    if (hasPhoneNumber(gbpText)) gbpNotes.push('Your text contains a phone number. Google may reject posts with a number it cannot match to this business.');
+    if (GBP_REGULATED.test(gbpText)) gbpNotes.push('Posts about regulated products (alcohol, tobacco, gambling, loans and similar) can be rejected. Avoid describing the products.');
+    mediaUrls.forEach(u => { if (gbpMedia[u]?.level === 'note') gbpNotes.push(gbpMedia[u].msg); });
+    if (mediaUrls.filter(u => /\.(jpe?g|png)(\?.*)?$/i.test(u)).length > 1) gbpNotes.push('Only the first photo is used for Google Business posts.');
+  }
+  const gbpNoteList = Array.from(new Set(gbpNotes));
+
+  useEffect(() => {
+    if (!gbpSelected) return;
+    mediaUrls.forEach((url) => {
+      if (gbpChecked.current.has(url)) return;
+      gbpChecked.current.add(url);
+      checkGbpUrl(url).then((res) => { if (res) setGbpMedia((p) => ({ ...p, [url]: res })); });
+    });
+  }, [gbpSelected, mediaUrls]);
   const activeAccount = accounts.find(a => a.id === activeTab) || selectedAccounts[0];
   const activePlatform = activeAccount?.platform || 'INSTAGRAM';
   const activeContent = contentMap[activeTab] || '';
@@ -535,6 +596,27 @@ export default function CreatePostModal({ accounts, onClose, onCreated }: Props)
               </div>
             )}
 
+            {/* Google Business guidance */}
+            {gbpSelected && (gbpBlockMsgs.length > 0 || gbpNoteList.length > 0) && (
+              <div className="space-y-2">
+                {gbpBlockMsgs.map((msg, i) => (
+                  <div key={`b${i}`} className="flex items-start gap-3 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+                    <span className="text-lg">❌</span>
+                    <div>
+                      <p className="text-sm font-semibold text-red-800">Google Business can't use this image</p>
+                      <p className="text-xs text-red-700 mt-0.5">{msg} Remove it or choose another.</p>
+                    </div>
+                  </div>
+                ))}
+                {gbpNoteList.map((msg, i) => (
+                  <div key={`n${i}`} className="flex items-start gap-3 bg-amber-50 border border-amber-200 rounded-xl px-4 py-3">
+                    <span className="text-lg">⚠️</span>
+                    <p className="text-xs text-amber-800 mt-0.5">{msg}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+
             {/* Schedule */}
             <div>
               <div className="flex items-center justify-between mb-2">
@@ -576,7 +658,7 @@ export default function CreatePostModal({ accounts, onClose, onCreated }: Props)
               <FileText className="w-4 h-4" /> Save Draft{selectedAccountIds.length > 1 ? 's' : ''}
             </button>
             <button onClick={() => handleSubmit(scheduledAt ? 'SCHEDULED' : 'PUBLISHED')}
-              disabled={loading || anyEmpty || anyOver || selectedAccountIds.length === 0 || isAtPostLimit || instagramNeedsImage || aspectWarnings.length > 0}
+              disabled={loading || anyEmpty || anyOver || selectedAccountIds.length === 0 || isAtPostLimit || instagramNeedsImage || aspectWarnings.length > 0 || gbpBlockMsgs.length > 0}
               className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 transition disabled:opacity-50">
               {loading ? (
                 <><div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" /> Publishing...</>
