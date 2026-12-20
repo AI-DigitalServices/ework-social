@@ -427,6 +427,9 @@ export default function SocialAccountsTab() {
               const isLocked = phase > 1;
               const colors = platformColors[platform.apiPlatform] || platformColors.default;
               const isDisconnecting = disconnecting === account?.id;
+              // Google Business can hold several locations, so its card lists them all.
+              const isMulti = platform.apiPlatform === 'GOOGLE_BUSINESS';
+              const locs = isMulti ? accounts.filter(a => a.platform === 'GOOGLE_BUSINESS') : [];
 
               return (
                 <div key={platform.id} className={`border rounded-xl p-5 transition-all ${isConnected ? `${colors.border} ${colors.bg}` : 'border-slate-200 bg-white'}`}>
@@ -439,7 +442,12 @@ export default function SocialAccountsTab() {
                           {isConnected && <CheckCircle className="w-4 h-4 text-green-500 flex-shrink-0" />}
                         </div>
                         <p className="text-slate-500 text-xs mt-0.5">{platform.description}</p>
-                        {account && (
+                        {account && isMulti && (
+                          <span className={`inline-block text-xs font-medium mt-1.5 px-2 py-0.5 rounded-full ${colors.badge}`}>
+                            {locs.length} location{locs.length === 1 ? '' : 's'} connected
+                          </span>
+                        )}
+                        {account && !isMulti && (
                           <span className={`inline-block text-xs font-medium mt-1.5 px-2 py-0.5 rounded-full ${colors.badge}`}>
                             @{account.accountName} · {new Date(account.updatedAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })}
                           </span>
@@ -447,7 +455,17 @@ export default function SocialAccountsTab() {
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 flex-shrink-0 ml-2">
-                      {isConnected ? (
+                      {isConnected && isMulti ? (
+                        <>
+                          <span title={`${locs.length} connected`} className="w-7 h-7 rounded-full bg-emerald-600 text-white text-xs font-bold flex items-center justify-center">{locs.length}</span>
+                          <button
+                            onClick={() => handleConnect(platform.id)}
+                            className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-emerald-300 text-emerald-700 hover:bg-emerald-50 transition"
+                          >
+                            <Plus className="w-3 h-3" />Add
+                          </button>
+                        </>
+                      ) : isConnected ? (
                         <>
                           <button className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-white rounded-lg transition"><ExternalLink className="w-4 h-4" /></button>
                           <button onClick={() => setPendingDisconnect({ id: account.id, name: account.accountName })} disabled={isDisconnecting} className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition disabled:opacity-50">
@@ -465,6 +483,24 @@ export default function SocialAccountsTab() {
                       )}
                     </div>
                   </div>
+
+                  {/* Google Business: every connected location, each removable on its own */}
+                  {isMulti && locs.length > 0 && (
+                    <div style={{ marginTop: 12, paddingTop: 12, borderTop: '1px solid #A7F3D0', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      {locs.map(l => (
+                        <div key={l.id} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, padding: '6px 10px', background: '#fff', borderRadius: 10, border: '1px solid #D1FAE5' }}>
+                          <span style={{ fontSize: 12, fontWeight: 600, color: '#1E293B', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{l.accountName}</span>
+                          <button
+                            onClick={() => setPendingDisconnect({ id: l.id, name: l.accountName })}
+                            title="Disconnect this location"
+                            className="p-1 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition flex-shrink-0"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
 
                   {/* LinkedIn Company Pages — second OAuth app (Community Management API) */}
                   {platform.id === 'linkedin' && (
