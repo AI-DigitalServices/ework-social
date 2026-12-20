@@ -53,7 +53,7 @@ export default function PrivacyPage() {
         </a>
 
         <h1 style={{ fontFamily: 'Libre Baskerville, serif', fontSize: 36, fontWeight: 700, color: '#F0F6FF', marginBottom: 8 }}>Privacy Policy</h1>
-        <p style={{ color: '#4A6080', fontSize: 14, marginBottom: 48 }}>Last updated: July 2026</p>
+        <p style={{ color: '#4A6080', fontSize: 14, marginBottom: 48 }}>Last updated: December 2026</p>
 
         {/* Sections 1–9: unchanged from original */}
         {stringSections.map((section, i) => (
@@ -138,9 +138,51 @@ export default function PrivacyPage() {
           </p>
         </div>
 
-        {/* Section 12: Google Sign-In */}
+        {/* Section 12: Google Business Profile — required by Google OAuth verification (business.manage) */}
         <div style={wrapStyle}>
-          <h2 style={h2Style}>12. Google Sign-In</h2>
+          <h2 style={h2Style}>12. Google Business Profile</h2>
+          <p style={{ ...sectionStyle, marginBottom: 12 }}>
+            eWork Social lets you publish posts to your Google Business Profile locations. When you choose to connect
+            Google Business Profile, we ask Google for permission using the{' '}
+            <strong style={{ color: '#8BA0BC' }}>https://www.googleapis.com/auth/business.manage</strong> scope. We use it only to:
+          </p>
+          <ul style={{ ...sectionStyle, paddingLeft: 24, marginTop: 12, marginBottom: 12 }}>
+            <li style={{ marginBottom: 6 }}>List the Business Profile accounts and locations you manage, so you can choose which to connect</li>
+            <li style={{ marginBottom: 6 }}>Create posts on the locations you selected, immediately or at the time you schedule, when you ask us to</li>
+          </ul>
+          <p style={{ ...sectionStyle, marginBottom: 12 }}>
+            <strong style={{ color: '#C0D0E0' }}>What we store:</strong> the name and identifier of each location you connect,
+            your Google access and refresh tokens (encrypted), and the posts you create in eWork Social. We do not store your
+            reviews, insights, photos or customer information from Google Business Profile, and we do not edit your business
+            information or reply to reviews.
+          </p>
+          <p style={{ ...sectionStyle, marginBottom: 12 }}>
+            <strong style={{ color: '#C0D0E0' }}>How we use it:</strong> only to provide the posting feature you requested.
+            Google Business Profile data is never sold, never used for advertising, and{' '}
+            <strong style={{ color: '#C0D0E0' }}>never</strong> used to train, develop or improve any AI or machine learning
+            model. We share it only with service providers that help us run the platform, under confidentiality obligations.
+          </p>
+          <p style={{ ...sectionStyle, marginBottom: 12 }}>
+            <strong style={{ color: '#C0D0E0' }}>Your control:</strong> you can disconnect any location at any time from
+            Settings → Social Accounts, which immediately deletes our stored tokens for it. You can also remove eWork Social&apos;s
+            access from your{' '}
+            <a href="https://myaccount.google.com/permissions" target="_blank" rel="noopener noreferrer" style={linkStyle}>
+              Google Account permissions
+            </a>
+            . To request deletion of your data, email privacy@eworksocial.com.
+          </p>
+          <p style={sectionStyle}>
+            eWork Social&apos;s use and transfer of information received from Google APIs adheres to the{' '}
+            <a href="https://developers.google.com/terms/api-services-user-data-policy" target="_blank" rel="noopener noreferrer" style={linkStyle}>
+              Google API Services User Data Policy
+            </a>
+            , including the Limited Use requirements.
+          </p>
+        </div>
+
+        {/* Section 13: Google Sign-In */}
+        <div style={wrapStyle}>
+          <h2 style={h2Style}>13. Google Sign-In</h2>
           <p style={sectionStyle}>
             eWork Social offers Google Sign-In as an optional authentication method. When you sign in with Google,
             we access only your name and email address to create or link your account. This data is used solely for
@@ -155,9 +197,9 @@ export default function PrivacyPage() {
           </p>
         </div>
 
-        {/* Section 13: Contact Us */}
+        {/* Section 14: Contact Us */}
         <div style={wrapStyle}>
-          <h2 style={h2Style}>13. Contact Us</h2>
+          <h2 style={h2Style}>14. Contact Us</h2>
           <p style={sectionStyle}>
             If you have any questions about this Privacy Policy, please contact us at privacy@eworksocial.com or visit our website at eworksocial.com.
           </p>
