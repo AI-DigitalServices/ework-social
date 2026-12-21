@@ -227,7 +227,9 @@ export class SocialController {
       return res.redirect(buildOAuthReturnUrl(state, frontendUrl, result.pending > 0 ? `gbp=pick` : `success=connected`));
     } catch (err) {
       console.error('Google Business OAuth error:', err);
-      return res.redirect(buildOAuthReturnUrl(state, frontendUrl, `error=failed`));
+      const msg = String((err as any)?.message || '');
+      const code = msg.includes('no_locations') ? 'no_locations' : msg.includes('gbp_api_error') ? 'gbp_error' : 'failed';
+      return res.redirect(buildOAuthReturnUrl(state, frontendUrl, `error=${code}`));
     }
   }
 
