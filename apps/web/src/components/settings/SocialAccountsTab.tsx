@@ -284,6 +284,12 @@ export default function SocialAccountsTab() {
     } else if (error === 'no_pages') {
       showToast('error', '⚠️ No Pages found. Make sure you have the Administrator role on the pages you want to connect.');
       window.history.replaceState({}, '', window.location.pathname + '?tab=social');
+    } else if (error === 'no_locations') {
+      showToast('error', 'No Google Business Profile found on that Google account. Sign in with the account that manages your business.');
+      window.history.replaceState({}, '', window.location.pathname + '?tab=social');
+    } else if (error === 'gbp_error') {
+      showToast('error', 'Google could not complete the request. Please try again in a few minutes.');
+      window.history.replaceState({}, '', window.location.pathname + '?tab=social');
     } else if (error === 'failed') {
       showToast('error', '❌ Connection failed. Please try again.');
       window.history.replaceState({}, '', window.location.pathname + '?tab=social');
