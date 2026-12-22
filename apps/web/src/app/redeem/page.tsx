@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
 export const metadata = {
-  title: 'Redeem your AppSumo code | eWork Social',
-  description: 'Redeem your eWork Social AppSumo code in three steps.',
+  title: 'Redeem your lifetime code | eWork Social',
+  description: 'Redeem your eWork Social lifetime code in three steps.',
   robots: { index: false, follow: false },
 };
 
@@ -13,10 +13,10 @@ export default function RedeemLandingPage() {
   return (
     <main style={{ minHeight: '100vh', background: '#070B12', color: '#E8F0FA', padding: '64px 20px' }}>
       <div style={{ maxWidth: 640, margin: '0 auto' }}>
-        <p style={{ color: '#3B82F6', fontWeight: 700, letterSpacing: 1, fontSize: 13 }}>EWORK SOCIAL x APPSUMO</p>
+        <p style={{ color: '#3B82F6', fontWeight: 700, letterSpacing: 1, fontSize: 13 }}>EWORK SOCIAL</p>
         <h1 style={{ fontSize: 38, lineHeight: 1.15, margin: '8px 0 12px', fontWeight: 800 }}>Redeem your code</h1>
         <p style={{ color: '#9FB3C8', fontSize: 17, lineHeight: 1.6 }}>
-          You bought eWork Social on AppSumo. It takes about a minute to turn your code into a plan.
+          Got a lifetime code from AppSumo or one of our community giveaways? It takes about a minute to turn it into a plan.
         </p>
 
         <div style={{ ...card, marginTop: 28 }}>
@@ -34,6 +34,9 @@ export default function RedeemLandingPage() {
 
         <p style={{ color: '#6B8299', fontSize: 14, marginTop: 24 }}>
           Only workspace owners and admins can redeem a code. Each code works once. Questions? Email support@eworksocial.com.
+        </p>
+        <p style={{ color: '#9FB3C8', fontSize: 15, marginTop: 14 }}>
+          No code yet? <a href="https://appsumo.com/pl/1AerAb5LYlL" style={{ color: '#7FB0FF' }}>Get the lifetime deal on AppSumo</a>.
         </p>
       </div>
     </main>
