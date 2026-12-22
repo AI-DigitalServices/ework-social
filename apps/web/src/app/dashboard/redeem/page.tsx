@@ -6,7 +6,7 @@ import { useAuthStore } from '@/store/auth.store';
 import api from '@/lib/api';
 import { Loader2, CheckCircle2, AlertTriangle, Gift } from 'lucide-react';
 
-/** Redeem a lifetime-deal code (AppSumo) for the current workspace. */
+/** Redeem a lifetime-deal code (AppSumo or giveaway) for the current workspace. */
 export default function RedeemPage() {
   const { workspace, setWorkspace, addWorkspace } = useAuthStore();
   const workspaceId = workspace?.id;
@@ -54,7 +54,7 @@ export default function RedeemPage() {
           <Gift className="w-6 h-6 text-blue-600" /> Redeem your code
         </h1>
         <p className="text-sm text-slate-500 mt-1">
-          Paste the redemption code from your AppSumo purchase. It unlocks the plan on this workspace: {workspace?.name || 'your workspace'}.
+          Paste your lifetime redemption code (from AppSumo or a community giveaway). It unlocks the plan on this workspace: {workspace?.name || 'your workspace'}.
         </p>
       </div>
 
