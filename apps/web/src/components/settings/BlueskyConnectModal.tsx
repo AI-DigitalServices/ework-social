@@ -26,7 +26,7 @@ export default function BlueskyConnectModal({ onClose, onConnected }: Props) {
     try {
       await api.post('/social/bluesky/connect', {
         workspaceId: workspace.id,
-        identifier: identifier.trim(),
+        identifier: identifier.trim().replace(/^@+/, ''),
         appPassword: appPassword.trim(),
       });
       onConnected();
@@ -87,6 +87,7 @@ export default function BlueskyConnectModal({ onClose, onConnected }: Props) {
               placeholder="yourhandle.bsky.social"
               className="w-full px-4 py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-sky-500 text-slate-900 placeholder-slate-400 text-sm"
             />
+            <p className="text-xs text-slate-400 mt-1.5">Your handle, without the @ sign.</p>
           </div>
 
           {/* App Password input */}

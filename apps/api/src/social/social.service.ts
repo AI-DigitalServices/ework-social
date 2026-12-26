@@ -1689,19 +1689,29 @@ export class SocialService {
 
   async connectBluesky(workspaceId: string, identifier: string, appPassword: string) {
     try {
+      // '@handle' is read by Bluesky as an email with an empty local part, so normalise first.
+      const id = (identifier || '').trim().replace(/^@+/, '').toLowerCase();
+      if (!id || !(appPassword || '').trim()) {
+        throw new BadRequestException('Enter your Bluesky handle (like name.bsky.social) and an App Password.');
+      }
       const agent = new BskyAgent({ service: 'https://bsky.social' });
-      await agent.login({ identifier, password: appPassword });
+      await agent.login({ identifier: id, password: appPassword.trim() });
       const profile = agent.session;
       if (!profile) throw new Error('Login failed');
       const account = await this.prisma.socialAccount.upsert({
         where: { workspaceId_platform_accountId: { workspaceId, platform: 'BLUESKY', accountId: profile.did } },
-        update: { accountName: profile.handle, accessToken: this.encryptToken(appPassword), refreshToken: this.encryptToken(identifier), isActive: true },
-        create: { workspaceId, platform: 'BLUESKY', accountId: profile.did, accountName: profile.handle, accessToken: this.encryptToken(appPassword), refreshToken: this.encryptToken(identifier), isActive: true },
+        update: { accountName: profile.handle, accessToken: this.encryptToken(appPassword), refreshToken: this.encryptToken(id), isActive: true },
+        create: { workspaceId, platform: 'BLUESKY', accountId: profile.did, accountName: profile.handle, accessToken: this.encryptToken(appPassword), refreshToken: this.encryptToken(id), isActive: true },
       });
       this.posthog.capture(workspaceId, 'social_account_connected', { platform: 'BLUESKY' });
       return { success: true, connectedAccounts: [account], message: `Connected @${profile.handle} on Bluesky` };
     } catch (err: any) {
-      throw new Error('Bluesky login failed: ' + (err?.message || 'Invalid credentials'));
+      if (err instanceof BadRequestException) throw err;
+      const msg = String(err?.message || '');
+      if (/identifier or password|AuthenticationRequired|Invalid identifier/i.test(msg)) {
+        throw new BadRequestException('Bluesky rejected that handle or App Password. Use your handle (name.bsky.social, no @) and an App Password from Bluesky Settings, not your main password.');
+      }
+      throw new BadRequestException('Bluesky login failed: ' + (msg || 'Invalid credentials'));
     }
   }
 
