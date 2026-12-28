@@ -168,7 +168,7 @@ export default function ApprovalPage() {
           {/* Platform header */}
           <div style={{ background: platform.bg, padding: '12px 20px', display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
             <span style={{ color: '#fff', fontWeight: 700, fontSize: 14 }}>{platform.label}</span>
-            <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13 }}>· @{data?.post?.accountName}</span>
+            <span style={{ color: 'rgba(255,255,255,0.7)', fontSize: 13 }}>· @{String(data?.post?.accountName ?? '').replace(/^@+/, '')}</span>
             <span style={{ marginLeft: 'auto', color: 'rgba(255,255,255,0.7)', fontSize: 12 }}>Scheduled: {scheduledDate}</span>
           </div>
 

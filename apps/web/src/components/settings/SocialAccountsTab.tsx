@@ -226,6 +226,20 @@ function GbpPickModal({ remaining, onClose, onDone }: { remaining: number | null
   );
 }
 
+/** Public profile URL for platforms where the stored name is a real handle. */
+function profileUrl(platform: string, name: string): string | null {
+  const h = String(name || '').replace(/^@+/, '').trim();
+  if (!h) return null;
+  switch (platform) {
+    case 'TWITTER': return `https://x.com/${encodeURIComponent(h)}`;
+    case 'BLUESKY': return `https://bsky.app/profile/${encodeURIComponent(h)}`;
+    case 'INSTAGRAM': return `https://www.instagram.com/${encodeURIComponent(h)}`;
+    case 'THREADS': return `https://www.threads.net/@${encodeURIComponent(h)}`;
+    case 'TIKTOK': return `https://www.tiktok.com/@${encodeURIComponent(h)}`;
+    default: return null;
+  }
+}
+
 export default function SocialAccountsTab() {
   const { workspace, token } = useAuthStore();
   const [accounts, setAccounts] = useState<ConnectedAccount[]>([]);
@@ -335,7 +349,7 @@ export default function SocialAccountsTab() {
         const { url } = await res.json();
         window.location.href = url;
       } else {
-        showToast('error', 'Failed to get OAuth URL. Check your Meta App settings.');
+        showToast('error', 'We could not start the connection just now. Please try again in a moment, and contact support if it keeps happening.');
       }
     } catch (err) {
       showToast('error', 'Network error. Please try again.');
@@ -455,7 +469,7 @@ export default function SocialAccountsTab() {
                         )}
                         {account && !isMulti && (
                           <span className={`inline-block text-xs font-medium mt-1.5 px-2 py-0.5 rounded-full ${colors.badge}`}>
-                            @{account.accountName} · {new Date(account.updatedAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })}
+                            @{String(account.accountName).replace(/^@+/, '')} · {new Date(account.updatedAt).toLocaleDateString('en-NG', { day: 'numeric', month: 'short', year: 'numeric' })}
                           </span>
                         )}
                       </div>
@@ -473,7 +487,9 @@ export default function SocialAccountsTab() {
                         </>
                       ) : isConnected ? (
                         <>
-                          <button className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-white rounded-lg transition"><ExternalLink className="w-4 h-4" /></button>
+                          {profileUrl(platform.apiPlatform, account.accountName) && (
+                            <a href={profileUrl(platform.apiPlatform, account.accountName) as string} target="_blank" rel="noopener noreferrer" title="Open profile" className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-white rounded-lg transition"><ExternalLink className="w-4 h-4" /></a>
+                          )}
                           <button onClick={() => setPendingDisconnect({ id: account.id, name: account.accountName })} disabled={isDisconnecting} className="p-1.5 text-slate-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition disabled:opacity-50">
                             {isDisconnecting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Trash2 className="w-4 h-4" />}
                           </button>
