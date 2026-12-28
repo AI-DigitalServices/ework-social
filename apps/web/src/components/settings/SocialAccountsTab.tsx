@@ -44,10 +44,8 @@ const platformColors: Record<string, { border: string; bg: string; text: string;
 };
 
 const phaseLabels: Record<number, string> = {
-  1: '🚀 Phase 1 — Available Now',
-  2: '⚡ Phase 2 — Coming Soon',
-  3: '🌍 Phase 3 — Roadmap',
-  4: '🔮 Phase 4 — Future',
+  1: 'Available now',
+  3: 'Coming soon',
 };
 
 interface ConnectedAccount {
@@ -437,11 +435,11 @@ export default function SocialAccountsTab() {
       </div>
 
       {/* Platforms by phase */}
-      {[1, 2, 3, 4].map(phase => (
+      {[1, 3].map(phase => (
         <div key={phase}>
           <h3 className="text-sm font-semibold text-slate-500 uppercase tracking-wider mb-4">{phaseLabels[phase]}</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {platforms.filter(p => p.phase === phase).map(platform => {
+            {platforms.filter(p => (phase === 3 ? p.phase >= 3 : p.phase === phase)).map(platform => {
               const account = getConnectedAccount(platform.apiPlatform);
               const isConnected = !!account;
               const isLocked = phase > 1;
@@ -550,6 +548,10 @@ export default function SocialAccountsTab() {
           </div>
         </div>
       ))}
+
+      <p className="text-sm text-slate-500">
+        Missing a platform? <a href="mailto:support@eworksocial.com?subject=Platform%20request" className="text-blue-600 font-medium hover:underline">Tell us which one</a> and we will consider it.
+      </p>
 
       {showBlueskyModal && (
         <BlueskyConnectModal

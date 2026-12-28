@@ -126,13 +126,15 @@ export default function DashboardPage() {
     { label: 'Connect a social account',   done: (stats?.socialAccounts ?? 0) > 0, href: '/dashboard/settings?tab=social', icon: '🔗' },
     { label: 'Schedule your first post',   done: (stats?.totalPosts ?? 0) > 0,      href: '/dashboard/scheduler',           icon: '📅' },
     { label: 'Add your first client',      done: (stats?.totalClients ?? 0) > 0,    href: '/dashboard/crm',                 icon: '👥' },
-    { label: 'Set up pipeline automation', done: stats?.hasAutomation ?? false,      href: '/dashboard/crm?view=automation',  icon: '⚡' },
-    { label: 'Invite a team member',       done: stats?.hasTeamMember ?? false,      href: '/dashboard/settings?tab=workspace', icon: '🤝' },
+    { label: 'Set up pipeline automation', done: stats?.hasAutomation ?? false,      href: '/dashboard/crm?view=automation',  icon: '⚡', optional: true },
+    { label: 'Invite a team member',       done: stats?.hasTeamMember ?? false,      href: '/dashboard/settings?tab=workspace', icon: '🤝', optional: true },
   ];
-  const completedSteps = checklistSteps.filter(s => s.done).length;
-  const progressPct    = Math.round((completedSteps / checklistSteps.length) * 100);
+  // Only the core steps count: a solo agency never needs a team invite.
+  const requiredSteps  = checklistSteps.filter(s => !(s as any).optional);
+  const completedSteps = requiredSteps.filter(s => s.done).length;
+  const progressPct    = Math.round((completedSteps / requiredSteps.length) * 100);
   const allDone        = progressPct === 100;
-  const nextStep       = checklistSteps.find(s => !s.done);
+  const nextStep       = requiredSteps.find(s => !s.done);
   const noAccounts     = !loading && (stats?.socialAccounts ?? 1) === 0;
 
   return (
@@ -215,12 +217,19 @@ export default function DashboardPage() {
       {/* ── Next best step ────────────────────────────────────────── */}
       {!loading && !checklistDismissed && !allDone && nextStep && (
         <Link href={nextStep.href} style={{ textDecoration: 'none' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 20px', borderRadius: 16, background: 'linear-gradient(135deg,#2563EB,#1D4ED8)', boxShadow: '0 4px 20px rgba(37,99,235,0.35)', color: '#fff' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 20px', borderRadius: 16, background: 'linear-gradient(135deg,#fffbeb,#fef3c7)', border: '1px solid rgba(245,158,11,0.4)', color: '#92400e' }}>
             <span style={{ fontSize: 22 }}>{nextStep.icon}</span>
             <div style={{ flex: 1, minWidth: 0 }}>
-              <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.8 }}>Your next step · {completedSteps} of {checklistSteps.length} done</p>
+              <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.8 }}>Your next step · {completedSteps} of {requiredSteps.length} done</p>
               <p style={{ margin: '2px 0 0', fontSize: 16, fontWeight: 700 }}>{nextStep.label}</p>
             </div>
+            <button
+              onClick={(e) => { e.preventDefault(); e.stopPropagation(); dismissChecklist(); }}
+              aria-label="Dismiss"
+              style={{ background: 'rgba(180,83,9,0.10)', border: 'none', borderRadius: '50%', width: 28, height: 28, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#92400e', flexShrink: 0 }}
+            >
+              <X size={14} />
+            </button>
             <ArrowRight size={20} />
           </div>
         </Link>
@@ -304,28 +313,28 @@ export default function DashboardPage() {
           <div style={{
             borderRadius: 20, padding: '24px',
             background: allDone
-              ? 'linear-gradient(135deg,#14532d,#166534,#065f46)'
-              : 'linear-gradient(135deg,#1e3a8a,#1e40af,#1d4ed8)',
-            border: '1px solid rgba(255,255,255,0.08)',
+              ? 'linear-gradient(135deg,#ecfdf5,#d1fae5)'
+              : 'linear-gradient(135deg,#fffbeb,#fef3c7)',
+            border: '1px solid rgba(245,158,11,0.35)',
             position: 'relative', overflow: 'hidden',
           }}>
-            <div style={{ position: 'absolute', top: -30, right: -20, width: 140, height: 140, borderRadius: '50%', background: 'rgba(255,255,255,0.10)', filter: 'blur(30px)', pointerEvents: 'none' }} />
+            <div style={{ position: 'absolute', top: -30, right: -20, width: 140, height: 140, borderRadius: '50%', background: 'rgba(245,158,11,0.15)', filter: 'blur(30px)', pointerEvents: 'none' }} />
             <button
               onClick={dismissChecklist}
-              style={{ position: 'absolute', top: 14, right: 14, background: 'rgba(255,255,255,0.12)', border: 'none', borderRadius: '50%', width: 28, height: 28, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff' }}
+              style={{ position: 'absolute', top: 14, right: 14, background: 'rgba(180,83,9,0.10)', border: 'none', borderRadius: '50%', width: 28, height: 28, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#92400e' }}
             >
               <X size={13} />
             </button>
 
             <div style={{ position: 'relative' }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6, paddingRight: 28 }}>
-                <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#fff' }}>{allDone ? '🎉 All done!' : '🚀 Getting Started'}</p>
-                <span style={{ fontSize: 12, color: 'rgba(255,255,255,0.55)' }}>{completedSteps}/{checklistSteps.length}</span>
+                <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#92400e' }}>{allDone ? '🎉 All done!' : '🚀 Getting Started'}</p>
+                <span style={{ fontSize: 12, color: '#b45309' }}>{completedSteps}/{requiredSteps.length}</span>
               </div>
 
               {/* Progress bar */}
-              <div style={{ height: 4, background: 'rgba(255,255,255,0.15)', borderRadius: 99, marginBottom: 20, overflow: 'hidden' }}>
-                <div style={{ height: '100%', background: '#fff', borderRadius: 99, width: `${progressPct}%`, transition: 'width 0.5s ease' }} />
+              <div style={{ height: 4, background: 'rgba(180,83,9,0.15)', borderRadius: 99, marginBottom: 20, overflow: 'hidden' }}>
+                <div style={{ height: '100%', background: '#d97706', borderRadius: 99, width: `${progressPct}%`, transition: 'width 0.5s ease' }} />
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
@@ -333,26 +342,26 @@ export default function DashboardPage() {
                   <a key={step.label} href={step.href} style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', opacity: step.done ? 0.55 : 1, transition: 'opacity 0.15s' }}>
                     <div style={{
                       width: 26, height: 26, borderRadius: '50%', flexShrink: 0,
-                      background: step.done ? 'rgba(52,211,153,0.25)' : 'rgba(255,255,255,0.12)',
-                      border: `1px solid ${step.done ? 'rgba(52,211,153,0.5)' : 'rgba(255,255,255,0.2)'}`,
+                      background: step.done ? 'rgba(16,185,129,0.18)' : 'rgba(245,158,11,0.18)',
+                      border: `1px solid ${step.done ? 'rgba(16,185,129,0.5)' : 'rgba(245,158,11,0.45)'}`,
                       display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      fontSize: step.done ? 13 : 11, color: step.done ? '#34d399' : '#fff', fontWeight: 700,
+                      fontSize: step.done ? 13 : 11, color: step.done ? '#059669' : '#92400e', fontWeight: 700,
                     }}>
                       {step.done ? '✓' : step.icon}
                     </div>
-                    <span style={{ flex: 1, fontSize: 12, fontWeight: 500, color: step.done ? 'rgba(255,255,255,0.5)' : 'rgba(255,255,255,0.9)', textDecoration: step.done ? 'line-through' : 'none' }}>
-                      {step.label}
+                    <span style={{ flex: 1, fontSize: 12, fontWeight: 500, color: step.done ? '#a16207' : '#78350f', textDecoration: step.done ? 'line-through' : 'none' }}>
+                      {step.label}{(step as any).optional ? ' (optional)' : ''}
                     </span>
-                    {!step.done && <ArrowRight size={12} color="rgba(255,255,255,0.35)" />}
+                    {!step.done && <ArrowRight size={12} color="#b45309" />}
                   </a>
                 ))}
               </div>
 
               {allDone && (
-                <div style={{ marginTop: 20, padding: '12px 14px', background: 'rgba(255,255,255,0.1)', borderRadius: 12, textAlign: 'center' }}>
-                  <p style={{ margin: '0 0 2px', fontSize: 13, fontWeight: 700, color: '#fff' }}>You&apos;re fully set up! 🚀</p>
-                  <p style={{ margin: 0, fontSize: 11, color: 'rgba(255,255,255,0.6)' }}>Your workspace is ready to grow</p>
-                  <button onClick={dismissChecklist} style={{ marginTop: 8, fontSize: 11, color: 'rgba(255,255,255,0.5)', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
+                <div style={{ marginTop: 20, padding: '12px 14px', background: 'rgba(245,158,11,0.12)', borderRadius: 12, textAlign: 'center' }}>
+                  <p style={{ margin: '0 0 2px', fontSize: 13, fontWeight: 700, color: '#065f46' }}>You&apos;re fully set up! 🚀</p>
+                  <p style={{ margin: 0, fontSize: 11, color: '#047857' }}>Your workspace is ready to grow</p>
+                  <button onClick={dismissChecklist} style={{ marginTop: 8, fontSize: 11, color: '#047857', background: 'none', border: 'none', cursor: 'pointer', textDecoration: 'underline' }}>
                     Dismiss this panel
                   </button>
                 </div>
