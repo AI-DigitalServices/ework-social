@@ -15,6 +15,22 @@ const PLATFORM_OPTIONS = [
   'FACEBOOK', 'INSTAGRAM', 'LINKEDIN', 'TWITTER', 'TIKTOK', 'YOUTUBE', 'BLUESKY', 'THREADS',
 ];
 
+/** Turn the model's markdown into plain text for the run panel. */
+function plainSummary(s: string) {
+  return s
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/__(.+?)__/g, '$1')
+    .replace(/`([^`]+)`/g, '$1')
+    .replace(/^#{1,6}\s+/gm, '')
+    .replace(/^\s*[*-]\s+/gm, '\u2022 ');
+}
+
+function runLabel(outcome: string, hasDrafts: boolean) {
+  if (outcome === 'SUCCESS') return hasDrafts ? 'Done' : 'Finished, no drafts';
+  if (outcome === 'FAILED') return 'Run failed';
+  return 'Needs your approval';
+}
+
 type AgentRun = {
   id: string;
   campaignId?: string | null;
@@ -810,27 +826,34 @@ export default function AgentPage() {
                   {isExpanded && latestRun && (
                     <div className="border-t border-slate-200 bg-slate-50 p-4 space-y-3">
                       <div className="flex items-center gap-2">
-                        {latestRun.outcome === 'SUCCESS' ? (
+                        {latestRun.outcome === 'SUCCESS' && (c.tasks || []).some(t => t.type === 'CONTENT_DRAFT') ? (
                           <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                         ) : latestRun.outcome === 'FAILED' ? (
                           <XCircle className="w-4 h-4 text-red-600" />
                         ) : (
                           <Clock className="w-4 h-4 text-amber-600" />
                         )}
-                        <span className="text-xs font-semibold text-slate-700">{latestRun.outcome}</span>
-                        {latestRun.costUsd != null && (
-                          <span className="text-xs text-slate-400">· ${latestRun.costUsd.toFixed(4)}</span>
-                        )}
+                        <span className="text-xs font-semibold text-slate-700">{runLabel(latestRun.outcome, (c.tasks || []).some(t => t.type === 'CONTENT_DRAFT'))}</span>
                         <span className="text-xs text-slate-400">· {new Date(latestRun.createdAt).toLocaleString()}</span>
                       </div>
+                      {latestRun.outcome === 'SUCCESS' && !(c.tasks || []).some(t => t.type === 'CONTENT_DRAFT') && (
+                        <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 space-y-2">
+                          <p className="text-xs text-amber-800">
+                            The agent finished but did not create any drafts. This usually happens when no social account is connected for the platforms in your brief. Connect an account, then run it again.
+                          </p>
+                          <a href="/dashboard/settings?tab=social" className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition">
+                            Connect an account
+                          </a>
+                        </div>
+                      )}
                       {latestRun.summary && (
-                        <p className="text-xs text-slate-600 whitespace-pre-wrap leading-relaxed">{latestRun.summary}</p>
+                        <p className="text-xs text-slate-600 whitespace-pre-wrap leading-relaxed">{plainSummary(latestRun.summary)}</p>
                       )}
                       {!!latestRun.toolCalls?.length && (
-                        <div>
-                          <p className="text-[10px] font-bold uppercase text-slate-400 mb-1.5 flex items-center gap-1">
-                            <Wrench className="w-3 h-3" /> Tool calls
-                          </p>
+                        <details>
+                          <summary className="text-[10px] font-bold uppercase text-slate-400 mb-1.5 flex items-center gap-1 cursor-pointer">
+                            <Wrench className="w-3 h-3" /> Technical details{latestRun.costUsd != null ? ` · $${latestRun.costUsd.toFixed(4)}` : ''}
+                          </summary>
                           <div className="space-y-1">
                             {latestRun.toolCalls.map((tc, i) => (
                               <div key={i} className="text-xs bg-white border border-slate-200 rounded-lg px-2.5 py-1.5">
@@ -839,7 +862,7 @@ export default function AgentPage() {
                               </div>
                             ))}
                           </div>
-                        </div>
+                        </details>
                       )}
                       <p className="text-[10px] text-slate-400">
                         Draft posts from this run appear in Scheduler → Drafts for your review — nothing is published automatically.
