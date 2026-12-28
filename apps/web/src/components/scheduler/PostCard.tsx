@@ -32,7 +32,14 @@ export default function PostCard({ post, accounts, onDeleted, onUpdate }: Props)
   const [showApprovalModal, setShowApprovalModal] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
 
-  const status = statusConfig[post.status] || statusConfig.DRAFT;
+  // A client-approved or revised post goes back to DRAFT on purpose; show what the client said.
+  const approvalStatus = post.approval?.status;
+  const status =
+    post.status === 'DRAFT' && approvalStatus === 'APPROVED'
+      ? { icon: CheckCircle, color: 'text-emerald-700 bg-emerald-100', label: 'Approved by client' }
+      : post.status === 'DRAFT' && approvalStatus === 'REVISION_REQUESTED'
+      ? { icon: AlertCircle, color: 'text-amber-700 bg-amber-100', label: 'Changes requested' }
+      : statusConfig[post.status] || statusConfig.DRAFT;
   const StatusIcon = status.icon;
 
   const handleDelete = async () => {

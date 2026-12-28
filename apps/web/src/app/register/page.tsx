@@ -99,7 +99,7 @@ function RegisterContent() {
         * { box-sizing: border-box; margin: 0; padding: 0; }
         .reg-wrap { display: flex; min-height: 100vh; }
         .reg-left { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 60px 60px; position: relative; overflow: hidden; background-image: linear-gradient(rgba(37,99,235,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(37,99,235,0.04) 1px, transparent 1px); background-size: 64px 64px; }
-        .reg-right { width: 480px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 40px 48px; background: #070B12; border-left: 1px solid #1A2840; }
+        .reg-right { width: 480px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; padding: 24px 48px; background: #070B12; border-left: 1px solid #1A2840; }
         .field-input { width: 100%; padding: 13px 16px; background: #0C1524; border: 1px solid #1A2840; border-radius: 10px; color: #E8F0FA; font-size: 15px; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
         .field-input::placeholder { color: #3A506B; }
         .field-input:focus { border-color: #2563EB; box-shadow: 0 0 0 3px rgba(37,99,235,0.15); }
@@ -133,7 +133,7 @@ function RegisterContent() {
             <h1 style={{ fontFamily: 'Libre Baskerville, serif', fontSize: 'clamp(32px, 4vw, 52px)', fontWeight: 700, lineHeight: 1.1, letterSpacing: '-1.5px', color: '#F0F6FF', marginBottom: 20 }}>
               {isInviteFlow
                 ? <>You've been invited to<br /><span style={{ color: '#3B82F6', fontStyle: 'italic' }}>collaborate</span></>
-                : <>Start managing your clients<br /><span style={{ color: '#3B82F6', fontStyle: 'italic' }}>social media</span> today.</>
+                : <>Start managing your<br />clients&apos; <span style={{ color: '#3B82F6', fontStyle: 'italic' }}>social media</span> today.</>
               }
             </h1>
             <p style={{ color: '#6B8299', fontSize: 16, lineHeight: 1.75, marginBottom: 48 }}>
@@ -177,25 +177,16 @@ function RegisterContent() {
                   <p style={{ color: '#4A6080', fontSize: 12, margin: 0 }}>Create your account to join — it's free</p>
                 </div>
               </div>
-            ) : (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 20, padding: '8px 14px', background: 'rgba(16,185,129,0.08)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 10 }}>
-                <div style={{ display: 'flex' }}>
-                  {['B', 'A', 'S', 'D'].map((l, i) => (
-                    <div key={i} style={{ width: 24, height: 24, borderRadius: '50%', background: ['#3B82F6', '#10B981', '#F59E0B', '#8B5CF6'][i], border: '2px solid #070B12', marginLeft: i > 0 ? -8 : 0, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 10, fontWeight: 700, color: '#fff' }}>{l}</div>
-                  ))}
-                </div>
-                <span style={{ color: '#10B981', fontSize: 12, fontWeight: 600 }}>6 agencies joined this week</span>
-              </div>
-            )}
+            ) : null}
 
             <h2 style={{ fontFamily: 'Libre Baskerville, serif', fontSize: 26, fontWeight: 700, color: '#F0F6FF', marginBottom: 8, letterSpacing: '-0.5px' }}>
               {isInviteFlow ? 'Create your account' : 'Start your free trial'}
             </h2>
-            <p style={{ color: '#4A6080', fontSize: 14, marginBottom: 32 }}>
+            <p style={{ color: '#4A6080', fontSize: 14, marginBottom: 20 }}>
               {isInviteFlow ? 'Your email is pre-filled from the invite link' : '7-day free trial · No credit card required · Cancel anytime'}
             </p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
               {/* Google Sign-Up — only for normal agency signup, not invite flow */}
               {!isInviteFlow && (
@@ -264,17 +255,6 @@ function RegisterContent() {
                 </div>
               )}
 
-              {/* Founding member badge — only on normal signup */}
-              {!isInviteFlow && (
-                <div style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 10, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <span style={{ fontSize: 18 }}>🏆</span>
-                  <div>
-                    <p style={{ color: '#F59E0B', fontSize: 12, fontWeight: 700, margin: 0 }}>Founding Member Pricing Available</p>
-                    <p style={{ color: '#4A6080', fontSize: 11, margin: 0 }}>Locked in at 50% off Agency Pro — forever. Only 44 spots left.</p>
-                  </div>
-                </div>
-              )}
-
               <button className="submit-btn" onClick={handleSubmit} disabled={loading}>
                 {loading
                   ? 'Creating your account...'
@@ -283,6 +263,17 @@ function RegisterContent() {
                   : 'Start Free Trial →'
                 }
               </button>
+
+              {/* Founding member badge — only on normal signup */}
+              {!isInviteFlow && (
+                <div style={{ background: 'rgba(245,158,11,0.08)', border: '1px solid rgba(245,158,11,0.2)', borderRadius: 10, padding: '10px 14px', display: 'flex', alignItems: 'center', gap: 10 }}>
+                  <span style={{ fontSize: 18 }}>🏆</span>
+                  <div>
+                    <p style={{ color: '#F59E0B', fontSize: 12, fontWeight: 700, margin: 0 }}>Founding Member Pricing Available</p>
+                    <p style={{ color: '#4A6080', fontSize: 11, margin: 0 }}>Locked in at 50% off Agency Pro — forever.</p>
+                  </div>
+                </div>
+              )}
 
               <p style={{ fontSize: 12, color: '#2A3A52', textAlign: 'center', lineHeight: 1.6 }}>
                 By signing up you agree to our <a href="/terms" style={{ color: '#4D8FE8', textDecoration: 'none' }}>Terms</a> and <a href="/privacy" style={{ color: '#4D8FE8', textDecoration: 'none' }}>Privacy Policy</a>
