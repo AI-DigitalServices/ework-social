@@ -97,6 +97,7 @@ export default function AgentPage() {
   const [showCreateForm, setShowCreateForm] = useState(false);
   const [goal, setGoal] = useState('');
   const [brief, setBrief] = useState('');
+  const [language, setLanguage] = useState('');
   const [platforms, setPlatforms] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
@@ -187,12 +188,14 @@ export default function AgentPage() {
     try {
       await api.post(`/agent/${workspaceId}/campaigns`, {
         goal: goal.trim(),
-        brief: brief.trim(),
+        brief: language
+          ? `${brief.trim()}\n\nLanguage: ${language}. Write every post entirely in ${language}, the way a native speaker of that market writes: natural phrasing, no word-for-word translation, no mixed languages.`
+          : brief.trim(),
         platforms,
         autoRunEnabled: newAutoRun !== 'off',
         autoRunCadence: newAutoRun === 'off' ? undefined : newAutoRun,
       });
-      setGoal(''); setBrief(''); setPlatforms([]); setNewAutoRun('off');
+      setGoal(''); setBrief(''); setLanguage(''); setPlatforms([]); setNewAutoRun('off');
       setShowCreateForm(false);
       loadCampaigns();
     } catch (err: any) {
@@ -502,6 +505,19 @@ export default function AgentPage() {
                 rows={3}
                 className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm outline-none focus:border-blue-500 resize-none"
               />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">Language</label>
+              <select
+                value={language}
+                onChange={e => setLanguage(e.target.value)}
+                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm outline-none focus:border-blue-500"
+              >
+                <option value="">Same as my brief</option>
+                {['English', 'Portuguese (Brazil)', 'Spanish (Latin America)', 'Spanish (Mexico)', 'Spanish (Colombia)', 'French'].map(l => (
+                  <option key={l} value={l}>{l}</option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-600 mb-1.5">Platforms</label>

@@ -33,6 +33,8 @@ export default function AiCaptionDrawer({ platform, currentContent, clientName, 
   const [tab, setTab] = useState<'generate' | 'hashtags' | 'rewrite'>('generate');
   const [topic, setTopic] = useState('');
   const [tone, setTone] = useState('Professional');
+  const [language, setLanguage] = useState('English');
+  const LANGUAGE_OPTIONS = ['English', 'Portuguese (Brazil)', 'Spanish (Latin America)', 'Spanish (Mexico)', 'Spanish (Colombia)', 'French'];
   const [captions, setCaptions] = useState<string[]>([]);
   const [hashtags, setHashtags] = useState<string[]>([]);
   const [rewritten, setRewritten] = useState('');
@@ -59,6 +61,7 @@ export default function AiCaptionDrawer({ platform, currentContent, clientName, 
         platform,
         tone,
         clientName,
+        language,
       });
       setCaptions(res.data.captions);
     } catch (err: any) {
@@ -226,6 +229,17 @@ export default function AiCaptionDrawer({ platform, currentContent, clientName, 
                         </button>
                       ))}
                     </div>
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-slate-600 uppercase tracking-wider mb-2 block">Language</label>
+                    <select
+                      value={language}
+                      onChange={e => setLanguage(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-violet-500"
+                    >
+                      {LANGUAGE_OPTIONS.map(l => <option key={l} value={l}>{l}</option>)}
+                    </select>
                   </div>
 
                   <button

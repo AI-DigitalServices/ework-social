@@ -8,6 +8,17 @@ import { PlanGuardService } from '../common/plan-guard.service';
 import { getPlanLimits } from '../common/plan-limits';
 import Anthropic from '@anthropic-ai/sdk';
 
+/** Languages the caption writer accepts. Anything else falls back to English (also keeps free text out of the prompt). */
+export const AI_LANGUAGES = [
+  'English', 'Portuguese (Brazil)', 'Spanish (Latin America)', 'Spanish (Mexico)', 'Spanish (Colombia)', 'French',
+] as const;
+function pickLanguage(l?: string): string {
+  return (AI_LANGUAGES as readonly string[]).includes(String(l)) ? String(l) : 'English';
+}
+function languageRules(lang: string): string {
+  return `\nLanguage: write every caption entirely in ${lang}, the way a native speaker of that market writes. Do not translate word for word, do not use English marketing jargon where a natural local word exists, and do not mix languages.`;
+}
+
 @Injectable()
 export class AiService {
   private anthropic: Anthropic;
@@ -29,8 +40,10 @@ export class AiService {
     platform: string,
     tone: string,
     clientName?: string,
+    language?: string,
   ): Promise<{ captions: string[] }> {
     await this.aiUsage.checkAndIncrement(workspaceId, 'CAPTION');
+    const lang = pickLanguage(language);
 
     const platformLimits: Record<string, number> = {
       TWITTER: 280, INSTAGRAM: 2200, FACEBOOK: 63206,
@@ -39,21 +52,21 @@ export class AiService {
 
     const charLimit = platformLimits[platform] || 2200;
 
-    const prompt = `You are a social media expert for African digital agencies.
+    const prompt = `You are a social media expert for digital agencies and small businesses.
 
 Generate 3 different ${platform} captions for the following topic:
 Topic: "${topic}"
 ${clientName ? `Brand/Client: ${clientName}` : ''}
 Tone: ${tone}
 Platform: ${platform}
-Character limit: ${charLimit}
+Character limit: ${charLimit}${languageRules(lang)}
 
 Requirements:
 - Each caption must be under ${charLimit} characters
-- Make them engaging and suitable for African audiences
+- Make them engaging and suited to the audience and local market implied by the topic and the language. Do not assume a region the topic does not mention
 - Include relevant emojis
 - Include a call to action
-- For Instagram/TikTok: include 5-8 relevant hashtags at the end
+- For Instagram/TikTok: include 5-8 relevant hashtags at the end, in the caption's language and relevant to its local market, with no year numbers unless the topic gives one
 - For LinkedIn: keep it professional, no hashtag spam
 - For Twitter/Bluesky: keep it punchy and concise
 - Number each caption as 1., 2., 3.
@@ -154,13 +167,14 @@ Return ONLY the 3 captions, nothing else.`;
 
     await this.aiUsage.checkAndIncrement(workspaceId, 'HASHTAG');
 
-    const prompt = `Generate 10-15 highly relevant hashtags for this ${platform} post targeted at African audiences.
+    const prompt = `Generate 10-15 highly relevant hashtags for this ${platform} post. Write the hashtags in the same language as the post.
 
 Post content: "${content}"
 
 Requirements:
 - Mix of popular and niche hashtags
-- Include some Africa-specific hashtags where relevant
+- Match the post's local market; only use region-specific hashtags if the post itself points to that region
+- Do not include year numbers
 - Return ONLY the hashtags, one per line, starting with #
 - No explanations, just hashtags`;
 
@@ -206,6 +220,7 @@ Original post:
 
 Requirements:
 - Keep it suitable for ${platform}
+- Keep the post in its original language unless the instruction says otherwise
 - Maintain the core message
 - Return ONLY the rewritten post, nothing else`;
 

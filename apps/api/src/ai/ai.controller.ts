@@ -20,6 +20,7 @@ export class AiController {
     platform: string;
     tone: string;
     clientName?: string;
+    language?: string;
   }) {
     return this.aiService.generateCaptions(
       body.workspaceId,
@@ -27,6 +28,7 @@ export class AiController {
       body.platform,
       body.tone,
       body.clientName,
+      body.language,
     );
   }
 
