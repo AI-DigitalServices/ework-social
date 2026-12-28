@@ -113,6 +113,22 @@ function RegisterContent() {
         .or-divider { display: flex; align-items: center; gap: 12px; margin: 4px 0; }
         .or-line { flex: 1; height: 1px; background: #1A2840; }
         .or-text { color: #2A3A52; font-size: 12px; font-weight: 500; }
+        .reg-left { position: sticky; top: 0; height: 100vh; align-self: flex-start; }
+        .reg-right { min-height: 100vh; }
+        @media (min-width: 769px) and (max-height: 800px) {
+          .reg-left { padding: 28px 56px !important; }
+          .reg-logo { margin-bottom: 28px !important; }
+          .reg-h1 { font-size: 40px !important; margin-bottom: 12px !important; letter-spacing: -1px !important; }
+          .reg-lead { font-size: 15px !important; line-height: 1.6 !important; margin-bottom: 20px !important; }
+          .reg-feat { margin-bottom: 10px !important; }
+          .reg-right { padding: 14px 40px !important; }
+          .reg-right .field-input { padding: 10px 14px; }
+          .reg-right .field-label { margin-bottom: 5px; }
+          .reg-right .google-btn { padding: 10px 16px; }
+          .reg-right .submit-btn { padding: 12px; }
+          .reg-stack { gap: 10px !important; }
+          .reg-foot { margin-top: 14px !important; padding-top: 14px !important; }
+        }
         @media (max-width: 768px) {
           .reg-wrap { flex-direction: column; }
           .reg-left { display: none; }
@@ -125,18 +141,18 @@ function RegisterContent() {
         {/* Left panel — branding */}
         <div className="reg-left">
           <div style={{ position: 'absolute', width: 500, height: 500, borderRadius: '50%', filter: 'blur(120px)', background: '#2563EB', opacity: 0.1, top: -100, left: -100, pointerEvents: 'none' }} />
-          <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', marginBottom: 80, maxWidth: 560, width: '100%' }}>
+          <Link href="/" className="reg-logo" style={{ display: 'flex', alignItems: 'center', gap: 10, textDecoration: 'none', marginBottom: 80, maxWidth: 560, width: '100%' }}>
             <img src="/icon.png" alt="eWork Social" style={{ width: 36, height: 36, borderRadius: 9, objectFit: 'cover' }} />
             <span style={{ fontFamily: 'Libre Baskerville, serif', fontWeight: 700, fontSize: 18, color: '#fff' }}>eWork Social</span>
           </Link>
           <div style={{ maxWidth: 560, width: '100%' }}>
-            <h1 style={{ fontFamily: 'Libre Baskerville, serif', fontSize: 'clamp(32px, 4vw, 52px)', fontWeight: 700, lineHeight: 1.1, letterSpacing: '-1.5px', color: '#F0F6FF', marginBottom: 20 }}>
+            <h1 className="reg-h1" style={{ fontFamily: 'Libre Baskerville, serif', fontSize: 'clamp(32px, 4vw, 52px)', fontWeight: 700, lineHeight: 1.1, letterSpacing: '-1.5px', color: '#F0F6FF', marginBottom: 20 }}>
               {isInviteFlow
                 ? <>You've been invited to<br /><span style={{ color: '#3B82F6', fontStyle: 'italic' }}>collaborate</span></>
                 : <>Start managing your<br />clients&apos; <span style={{ color: '#3B82F6', fontStyle: 'italic' }}>social media</span> today.</>
               }
             </h1>
-            <p style={{ color: '#6B8299', fontSize: 16, lineHeight: 1.75, marginBottom: 48 }}>
+            <p className="reg-lead" style={{ color: '#6B8299', fontSize: 16, lineHeight: 1.75, marginBottom: 48 }}>
               {isInviteFlow
                 ? "Create your free account to access the workspace you've been invited to. It only takes 30 seconds."
                 : 'Join agencies across Africa and beyond. Your 7-day free trial includes everything in the Growth plan — no credit card required.'
@@ -148,7 +164,7 @@ function RegisterContent() {
               { Icon: BarChart3, text: 'Analytics dashboard with engagement tracking' },
               { Icon: MessageSquareReply, text: 'Auto-responder with keyword triggers' },
             ].map((f, i) => (
-              <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
+              <div key={i} className="reg-feat" style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
                 <div style={{ width: 38, height: 38, background: 'rgba(37,99,235,0.15)', border: '1px solid rgba(37,99,235,0.25)', borderRadius: 10, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <f.Icon size={18} color="#4D8FE8" />
                 </div>
@@ -186,7 +202,7 @@ function RegisterContent() {
               {isInviteFlow ? 'Your email is pre-filled from the invite link' : '7-day free trial · No credit card required · Cancel anytime'}
             </p>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+            <div className="reg-stack" style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
 
               {/* Google Sign-Up — only for normal agency signup, not invite flow */}
               {!isInviteFlow && (
@@ -280,7 +296,7 @@ function RegisterContent() {
               </p>
             </div>
 
-            <div style={{ borderTop: '1px solid #1A2840', marginTop: 28, paddingTop: 24, textAlign: 'center' }}>
+            <div className="reg-foot" style={{ borderTop: '1px solid #1A2840', marginTop: 28, paddingTop: 24, textAlign: 'center' }}>
               <p style={{ color: '#4A6080', fontSize: 14 }}>
                 Already have an account? <Link href="/login" style={{ color: '#3B82F6', fontWeight: 600, textDecoration: 'none' }}>Sign in →</Link>
               </p>
