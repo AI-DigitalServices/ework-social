@@ -139,7 +139,7 @@ function RegisterContent() {
             <p style={{ color: '#6B8299', fontSize: 16, lineHeight: 1.75, marginBottom: 48 }}>
               {isInviteFlow
                 ? "Create your free account to access the workspace you've been invited to. It only takes 30 seconds."
-                : 'Join agencies across Africa and beyond. Your 7-day free trial includes all Pro features — no credit card required.'
+                : 'Join agencies across Africa and beyond. Your 7-day free trial includes everything in the Growth plan — no credit card required.'
               }
             </p>
             {[
