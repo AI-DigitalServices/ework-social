@@ -41,9 +41,10 @@ export default function AiCaptionDrawer({ platform, currentContent, clientName, 
   const [copiedIndex, setCopiedIndex] = useState<number | null>(null);
   const [error, setError] = useState('');
 
-  const canUseAI = (planData?.limits?.aiCaptionsPerMonth ?? 0) > 0;
-  const canUseHashtags = planData?.limits?.aiHashtagsEnabled ?? false;
-  const canUseRewrite = planData?.limits?.aiRewriteEnabled ?? false;
+  // Unknown plan (still loading, or the request failed) is NOT a lock: the server decides.
+  const canUseAI = !planData || (planData.limits?.aiCaptionsPerMonth ?? 0) > 0;
+  const canUseHashtags = !planData || !!planData.limits?.aiHashtagsEnabled;
+  const canUseRewrite = !planData || !!planData.limits?.aiRewriteEnabled;
   const planName = planData?.plan || 'FREE';
 
   const handleGenerate = async () => {
