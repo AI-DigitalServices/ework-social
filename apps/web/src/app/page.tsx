@@ -195,9 +195,8 @@ export default function LandingPage() {
             <a href="#platforms" className="nav-link">Platforms</a>
             <a href="#pricing" className="nav-link">Pricing</a>
             <a href="/blog" className="nav-link">Blog</a>
-            <a href="#waitlist" style={{ color: '#EF4444', fontWeight: 700, fontSize: 14, textDecoration: 'none', padding: '6px 14px', border: '1px solid rgba(239,68,68,0.4)', borderRadius: 6, transition: 'all 0.2s', background: 'rgba(239,68,68,0.08)' }}>🔥 Early Access</a>
             <a href="/login" className="nav-link">Sign in</a>
-            <a href="/register" className="btn-primary" style={{ padding: '10px 22px', fontSize: 14 }}>Get started free</a>
+            <a href="/register" className="btn-primary" style={{ padding: '10px 22px', fontSize: 14 }}>Start Automating</a>
           </div>
 
           {/* Mobile burger button */}
@@ -230,9 +229,8 @@ export default function LandingPage() {
           <a href="#platforms" className="nav-link" style={{ padding: '12px 0' }} onClick={() => setMobileMenuOpen(false)}>Platforms</a>
           <a href="#pricing" className="nav-link" style={{ padding: '12px 0' }} onClick={() => setMobileMenuOpen(false)}>Pricing</a>
           <a href="/blog" className="nav-link" style={{ padding: '12px 0' }} onClick={() => setMobileMenuOpen(false)}>Blog</a>
-          <a href="#waitlist" style={{ color: '#EF4444', fontWeight: 700, fontSize: 14, textDecoration: 'none', padding: '12px 0' }} onClick={() => setMobileMenuOpen(false)}>🔥 Early Access</a>
           <a href="/login" className="nav-link" style={{ padding: '12px 0' }} onClick={() => setMobileMenuOpen(false)}>Sign in</a>
-          <a href="/register" className="btn-primary" style={{ padding: '12px 22px', fontSize: 14, textAlign: 'center', marginTop: 8 }} onClick={() => setMobileMenuOpen(false)}>Get started free</a>
+          <a href="/register" className="btn-primary" style={{ padding: '12px 22px', fontSize: 14, textAlign: 'center', marginTop: 8 }} onClick={() => setMobileMenuOpen(false)}>Start Automating</a>
         </div>
       </nav>
 
@@ -241,12 +239,6 @@ export default function LandingPage() {
         <div style={{ position: 'absolute', width: 700, height: 700, borderRadius: '50%', filter: 'blur(130px)', background: 'radial-gradient(circle, #2563EB, #1E3A8A)', opacity: 0.12, top: -150, left: '50%', transform: 'translateX(-50%)', pointerEvents: 'none' }} />
         <div className="hero-inner" style={{ maxWidth: 1200, margin: '0 auto', width: '100%', textAlign: 'center' }}>
 
-          <div className={`fade-in ${isVisible ? 'show' : ''}`} style={{ transitionDelay: '0.05s', marginBottom: 22 }}>
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(37,99,235,0.12)', border: '1px solid rgba(37,99,235,0.3)', color: '#7EB3F7', fontSize: 13, fontWeight: 600, padding: '7px 16px', borderRadius: 100, letterSpacing: '0.3px' }}>
-              <Sparkles size={14} /> Now an AI Operating System for social media
-            </span>
-          </div>
-
           <div className={`fade-in ${isVisible ? 'show' : ''}`} style={{ transitionDelay: '0.1s', marginBottom: 32 }}>
             <h1 style={{ fontFamily: 'Libre Baskerville, serif', fontSize: 'clamp(46px, 7vw, 84px)', fontWeight: 700, lineHeight: 1.05, letterSpacing: '-2px', color: '#FFFFFF', marginBottom: 0 }}>
               Your Social Media,<br />
@@ -254,14 +246,14 @@ export default function LandingPage() {
             </h1>
           </div>
 
-          <div className={`fade-in ${isVisible ? 'show' : ''}`} style={{ transitionDelay: '0.25s', marginBottom: 44 }}>
-            <p style={{ fontSize: 19, color: '#8BA0BC', lineHeight: 1.75, fontWeight: 400, maxWidth: 660, margin: '0 auto' }}>
-              eWork Social doesn&apos;t just schedule posts. An AI agent plans your campaigns, writes on-brand content, generates the visuals, and publishes across 8 platforms — you approve, it does the work. One dashboard for agencies, creators, and brands.
+          <div className={`fade-in ${isVisible ? 'show' : ''}`} style={{ transitionDelay: '0.25s', marginBottom: 32 }}>
+            <p style={{ fontSize: 19, color: '#8BA0BC', lineHeight: 1.6, fontWeight: 400, maxWidth: 560, margin: '0 auto' }}>
+              An AI agent drafts your campaigns in your brand voice. You approve every post.
             </p>
           </div>
 
           <div className={`fade-in ${isVisible ? 'show' : ''}`} style={{ transitionDelay: '0.35s', display: 'flex', gap: 16, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 18 }}>
-            <a href="/register" className="btn-primary" style={{ fontSize: 16, padding: '16px 36px' }}>Start free trial →</a>
+            <a href="/register" className="btn-primary" style={{ fontSize: 16, padding: '16px 36px' }}>Start Automating →</a>
             <a href="/login" className="btn-outline" style={{ fontSize: 16, padding: '16px 36px' }}>Sign in to dashboard</a>
           </div>
 
@@ -787,7 +779,7 @@ export default function LandingPage() {
           <p style={{ color: '#6B8299', fontSize: 17, marginBottom: 44, lineHeight: 1.75, fontWeight: 400 }}>
             Join agencies, creators, and brands worldwide managing their social media with eWork Social. Start your free 7-day trial — no credit card needed.
           </p>
-          <a href="/register" className="btn-primary" style={{ fontSize: 16, padding: '17px 44px' }}>Get started free →</a>
+          <a href="/register" className="btn-primary" style={{ fontSize: 16, padding: '17px 44px' }}>Start Automating →</a>
         </div>
       </section>
 
