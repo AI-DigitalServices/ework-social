@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { APPSUMO_LIVE, APPSUMO_URL } from '@/lib/appsumo';
 
@@ -24,7 +24,24 @@ export default function AppSumoBar() {
     }
   }, []);
 
-  if (!APPSUMO_LIVE || !show || !isMarketingPath(pathname)) return null;
+  const visible = APPSUMO_LIVE && show && isMarketingPath(pathname);
+  const barRef = useRef<HTMLDivElement | null>(null);
+  const [barH, setBarH] = useState(0);
+
+  // Publish the bar height so fixed navs can sit below it (also wraps to 2+ lines on phones).
+  useEffect(() => {
+    const root = document.documentElement;
+    const el = barRef.current;
+    if (!visible || !el) { root.style.setProperty('--ews-bar-h', '0px'); setBarH(0); return; }
+    const apply = () => { const h = el.offsetHeight; setBarH(h); root.style.setProperty('--ews-bar-h', h + 'px'); };
+    apply();
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(apply) : null;
+    ro?.observe(el);
+    window.addEventListener('resize', apply);
+    return () => { ro?.disconnect(); window.removeEventListener('resize', apply); root.style.setProperty('--ews-bar-h', '0px'); };
+  }, [visible]);
+
+  if (!visible) return null;
 
   const dismiss = () => {
     setShow(false);
@@ -32,7 +49,10 @@ export default function AppSumoBar() {
   };
 
   return (
+    <>
+    <div aria-hidden style={{ height: barH }} />
     <div
+      ref={barRef}
       role="region"
       aria-label="AppSumo launch deal"
       style={{
@@ -42,7 +62,8 @@ export default function AppSumoBar() {
         fontSize: 14,
         padding: '10px 44px 10px 16px',
         textAlign: 'center',
-        position: 'relative',
+        position: 'fixed',
+        top: 0, left: 0, right: 0, zIndex: 200,
         lineHeight: 1.5,
       }}
     >
@@ -67,5 +88,6 @@ export default function AppSumoBar() {
         ×
       </button>
     </div>
+    </>
   );
 }
