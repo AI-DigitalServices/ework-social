@@ -27,7 +27,7 @@ export class SchedulerService {
   async getPosts(workspaceId: string) {
     return this.prisma.post.findMany({
       where: { workspaceId },
-      include: { socialAccount: true, client: true },
+      include: { socialAccount: true, client: true, approval: { select: { status: true, clientName: true } } },
       orderBy: { createdAt: 'desc' },
     });
   }

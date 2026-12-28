@@ -49,7 +49,7 @@ function WelcomeModal({ open, name, onClose }: { open: boolean; name: string; on
       style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.6)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 24 }}
     >
       <div style={{
-        background: '#fff', borderRadius: 24, padding: '44px 40px',
+        background: '#fff', borderRadius: 24, padding: '32px 36px',
         width: '100%', maxWidth: 460, maxHeight: '90vh', overflowY: 'auto', textAlign: 'center',
         boxShadow: '0 24px 80px rgba(0,0,0,0.25)', position: 'relative',
       }}>
@@ -77,9 +77,9 @@ function WelcomeModal({ open, name, onClose }: { open: boolean; name: string; on
             </a>
           ))}
         </div>
-        <button onClick={onClose} style={{ width: '100%', background: 'linear-gradient(135deg,#2563EB,#1D4ED8)', color: '#fff', border: 'none', borderRadius: 12, padding: '14px', fontSize: 15, fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 20px rgba(37,99,235,0.4)' }}>
+        <a href="/dashboard/settings?tab=social" onClick={onClose} style={{ display: 'block', boxSizing: 'border-box', textAlign: 'center', textDecoration: 'none', width: '100%', background: 'linear-gradient(135deg,#2563EB,#1D4ED8)', color: '#fff', border: 'none', borderRadius: 12, padding: '14px', fontSize: 15, fontWeight: 700, cursor: 'pointer', boxShadow: '0 4px 20px rgba(37,99,235,0.4)' }}>
           Let&apos;s get started →
-        </button>
+        </a>
         <p style={{ color: '#cbd5e1', fontSize: 12, marginTop: 12 }}>You have a 7-day free trial · No credit card needed</p>
       </div>
     </div>
@@ -132,6 +132,8 @@ export default function DashboardPage() {
   const completedSteps = checklistSteps.filter(s => s.done).length;
   const progressPct    = Math.round((completedSteps / checklistSteps.length) * 100);
   const allDone        = progressPct === 100;
+  const nextStep       = checklistSteps.find(s => !s.done);
+  const noAccounts     = !loading && (stats?.socialAccounts ?? 1) === 0;
 
   return (
     <div className="space-y-5">
@@ -197,7 +199,7 @@ export default function DashboardPage() {
               Here&apos;s what&apos;s happening with <span style={{ color: '#93c5fd', fontWeight: 600 }}>{workspace?.name}</span> today.
             </p>
           </div>
-          <Link href="/dashboard/scheduler" style={{
+          <Link href={noAccounts ? '/dashboard/settings?tab=social' : '/dashboard/scheduler'} style={{
             display: 'flex', alignItems: 'center', gap: 8,
             padding: '11px 20px', borderRadius: 12,
             background: 'linear-gradient(135deg,#3b82f6,#6366f1)',
@@ -205,10 +207,24 @@ export default function DashboardPage() {
             color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none',
           }}>
             <Zap size={15} />
-            Create Post
+            {noAccounts ? 'Connect an account' : 'Create Post'}
           </Link>
         </div>
       </div>
+
+      {/* ── Next best step ────────────────────────────────────────── */}
+      {!loading && !checklistDismissed && !allDone && nextStep && (
+        <Link href={nextStep.href} style={{ textDecoration: 'none' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 14, padding: '16px 20px', borderRadius: 16, background: 'linear-gradient(135deg,#2563EB,#1D4ED8)', boxShadow: '0 4px 20px rgba(37,99,235,0.35)', color: '#fff' }}>
+            <span style={{ fontSize: 22 }}>{nextStep.icon}</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', opacity: 0.8 }}>Your next step · {completedSteps} of {checklistSteps.length} done</p>
+              <p style={{ margin: '2px 0 0', fontSize: 16, fontWeight: 700 }}>{nextStep.label}</p>
+            </div>
+            <ArrowRight size={20} />
+          </div>
+        </Link>
+      )}
 
       {/* ── Stat cards ────────────────────────────────────────────── */}
       <div className="home-stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(4,1fr)', gap: 12 }}>
