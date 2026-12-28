@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import Link from 'next/link';
 import PlatformIcon from '@/components/ui/PlatformIcon';
+import AiCaptionDrawer from '@/components/scheduler/AiCaptionDrawer';
 
 /* ─── Stat card gradient config ──────────────────────────────── */
 const STAT_CARD = [
@@ -94,6 +95,8 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [showWelcome, setShowWelcome] = useState(false);
   const [checklistDismissed, setChecklistDismissed] = useState(false);
+  const [showTryAi, setShowTryAi] = useState(false);
+  const [triedAi, setTriedAi] = useState(false);
   const [inactiveAccounts, setInactiveAccounts] = useState<any[]>([]);
 
   useEffect(() => {
@@ -233,6 +236,37 @@ export default function DashboardPage() {
             <ArrowRight size={20} />
           </div>
         </Link>
+      )}
+
+      {/* ── Try the AI writer (no account needed) ─────────────────── */}
+      {noAccounts && (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap', padding: '16px 20px', borderRadius: 16, background: '#fff', border: '1px solid #e2e8f0' }}>
+          <span style={{ fontSize: 22 }}>✨</span>
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <p style={{ margin: 0, fontSize: 15, fontWeight: 700, color: '#0f172a' }}>
+              {triedAi ? 'Caption copied. Like it?' : 'Try the AI writer first'}
+            </p>
+            <p style={{ margin: '2px 0 0', fontSize: 13, color: '#64748b' }}>
+              {triedAi ? 'Connect an account to publish it.' : 'Get 3 sample captions in your language and tone. No account needed.'}
+            </p>
+          </div>
+          {triedAi && (
+            <Link href="/dashboard/settings?tab=social" style={{ padding: '10px 16px', borderRadius: 10, background: '#2563EB', color: '#fff', fontSize: 13, fontWeight: 700, textDecoration: 'none' }}>
+              Connect an account
+            </Link>
+          )}
+          <button onClick={() => setShowTryAi(true)} style={{ padding: '10px 16px', borderRadius: 10, border: '1px solid #cbd5e1', background: '#f8fafc', color: '#0f172a', fontSize: 13, fontWeight: 700, cursor: 'pointer' }}>
+            {triedAi ? 'Try again' : 'Try it'}
+          </button>
+        </div>
+      )}
+      {showTryAi && (
+        <AiCaptionDrawer
+          platform="INSTAGRAM"
+          currentContent=""
+          onApply={(caption) => { try { navigator.clipboard?.writeText(caption); } catch {} setTriedAi(true); }}
+          onClose={() => setShowTryAi(false)}
+        />
       )}
 
       {/* ── Stat cards ────────────────────────────────────────────── */}
