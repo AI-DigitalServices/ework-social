@@ -7,6 +7,7 @@ import { AiUsageService } from '../ai/ai-usage.service';
 import { ToolRegistryService } from './tools/tool-registry.service';
 import { BrandBrainService } from './brand-brain.service';
 import { LlmClientService } from './llm-client.service';
+import { findUnfinishedText } from './draft-guard.util';
 import { PlanGuardService } from '../common/plan-guard.service';
 import { getPlanDisplayName, getAutopilotCadences, resolveAutopilotCadence } from '../common/plan-limits';
 
@@ -189,6 +190,16 @@ export class AgentService {
     const scheduledAt = dto.scheduledAt ? new Date(dto.scheduledAt) : new Date();
     if (isNaN(scheduledAt.getTime())) {
       throw new BadRequestException('Invalid scheduled time.');
+    }
+    // A past date would publish straight away. Five minutes of slack covers slow clicks and clock drift.
+    if (dto.scheduledAt && scheduledAt.getTime() < Date.now() - 5 * 60 * 1000) {
+      throw new BadRequestException('This post is set for a date in the past. Pick a new date and time, then approve it.');
+    }
+    // Never let an unfinished AI draft go live.
+    const current = await this.prisma.post.findUnique({ where: { id: task.postId }, select: { content: true } });
+    const unfinished = findUnfinishedText(dto.content?.trim() || current?.content || '');
+    if (unfinished) {
+      throw new BadRequestException(`This post still has unfinished text: "${unfinished}". Replace or remove it, then approve.`);
     }
 
     const post = await this.prisma.post.update({
