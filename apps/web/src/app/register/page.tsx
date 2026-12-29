@@ -112,7 +112,7 @@ function RegisterContent() {
         .google-btn:hover { background: #111E30; border-color: #2A3D55; transform: translateY(-1px); }
         .or-divider { display: flex; align-items: center; gap: 12px; margin: 4px 0; }
         .or-line { flex: 1; height: 1px; background: #1A2840; }
-        .or-text { color: #2A3A52; font-size: 12px; font-weight: 500; }
+        .or-text { color: #6B8299; font-size: 12px; font-weight: 500; }
         .reg-left { position: sticky; top: 0; height: 100vh; align-self: flex-start; }
         .reg-right { min-height: 100vh; }
         @media (min-width: 769px) and (max-height: 800px) {
@@ -190,7 +190,7 @@ function RegisterContent() {
                 <span style={{ fontSize: 20 }}>📩</span>
                 <div>
                   <p style={{ color: '#60A5FA', fontSize: 13, fontWeight: 700, margin: 0 }}>You have a workspace invitation</p>
-                  <p style={{ color: '#4A6080', fontSize: 12, margin: 0 }}>Create your account to join — it's free</p>
+                  <p style={{ color: '#6B8299', fontSize: 12, margin: 0 }}>Create your account to join — it's free</p>
                 </div>
               </div>
             ) : null}
@@ -198,7 +198,7 @@ function RegisterContent() {
             <h2 style={{ fontFamily: 'Libre Baskerville, serif', fontSize: 26, fontWeight: 700, color: '#F0F6FF', marginBottom: 8, letterSpacing: '-0.5px' }}>
               {isInviteFlow ? 'Create your account' : 'Start your free trial'}
             </h2>
-            <p style={{ color: '#4A6080', fontSize: 14, marginBottom: 20 }}>
+            <p style={{ color: '#6B8299', fontSize: 14, marginBottom: 20 }}>
               {isInviteFlow ? 'Your email is pre-filled from the invite link' : '7-day free trial · No credit card required · Cancel anytime'}
             </p>
 
@@ -286,19 +286,19 @@ function RegisterContent() {
                   <span style={{ fontSize: 18 }}>🏆</span>
                   <div>
                     <p style={{ color: '#F59E0B', fontSize: 12, fontWeight: 700, margin: 0 }}>Founding Member Pricing Available</p>
-                    <p style={{ color: '#4A6080', fontSize: 11, margin: 0 }}>Locked in at 50% off Agency Pro — forever.</p>
+                    <p style={{ color: '#6B8299', fontSize: 11, margin: 0 }}>Locked in at 50% off Agency Pro — forever.</p>
                   </div>
                   <a href="https://www.eworksocial.com/#waitlist" target="_blank" rel="noopener noreferrer" style={{ marginLeft: 'auto', flexShrink: 0, color: '#F59E0B', fontSize: 12, fontWeight: 700, textDecoration: 'underline', padding: '8px 0' }}>Claim your spot →</a>
                 </div>
               )}
 
-              <p style={{ fontSize: 12, color: '#2A3A52', textAlign: 'center', lineHeight: 1.6 }}>
+              <p style={{ fontSize: 12, color: '#6B8299', textAlign: 'center', lineHeight: 1.6 }}>
                 By signing up you agree to our <a href="/terms" style={{ color: '#4D8FE8', textDecoration: 'none' }}>Terms</a> and <a href="/privacy" style={{ color: '#4D8FE8', textDecoration: 'none' }}>Privacy Policy</a>
               </p>
             </div>
 
             <div className="reg-foot" style={{ borderTop: '1px solid #1A2840', marginTop: 28, paddingTop: 24, textAlign: 'center' }}>
-              <p style={{ color: '#4A6080', fontSize: 14 }}>
+              <p style={{ color: '#6B8299', fontSize: 14 }}>
                 Already have an account? <Link href="/login" style={{ color: '#3B82F6', fontWeight: 600, textDecoration: 'none' }}>Sign in →</Link>
               </p>
             </div>

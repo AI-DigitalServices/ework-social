@@ -134,7 +134,7 @@ export default function LandingPage() {
       <script dangerouslySetInnerHTML={{ __html: "try{if(localStorage.getItem('ews-home-theme')==='light')document.documentElement.setAttribute('data-home-theme','light')}catch(e){}" }} />
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,700;1,700&display=swap');
-        :root { --h-bg: #080C14; --h-bg2: #070B12; --h-card: #0C1524; --h-pop: #0A1830; --h-line: #1A2840; --h-line2: #111827; --h-h: #F0F6FF; --h-h2: #E8F0FA; --h-t1: #C8D8EC; --h-t2: #CBD5E1; --h-t3: #8BA0BC; --h-t4: #8FA8C0; --h-t5: #6B8299; --h-t6: #4A6080; --h-t7: #2A3A52; --h-t8: #3A5070; --h-dot: #1E2D42; --h-b1: #4D8FE8; --h-b2: #7EB3F7; --h-b3: #93C5FD; --h-b4: #60A5FA; --h-okbg: #064E3B; --h-glass: rgba(255,255,255,0.02); --h-nav: rgba(8,12,20,0.96); --h-menu: rgba(8,12,20,0.98); --h-sh6: rgba(0,0,0,0.6); --h-sh5: rgba(0,0,0,0.5); --h-sh4: rgba(0,0,0,0.4); --h-w: #FFFFFF; --h-ok: #10B981; --h-err: #EF4444; --h-badge: #34D399; --h-tk3B82F6: #3B82F6; --h-tkFB923C: #FB923C; --h-tkA78BFA: #A78BFA; --h-tkF472B6: #F472B6; --h-tk10B981: #10B981; --h-tkF59E0B: #F59E0B; --h-tk34D399: #34D399; --h-tk818CF8: #818CF8; }
+        :root { --h-bg: #080C14; --h-bg2: #070B12; --h-card: #0C1524; --h-pop: #0A1830; --h-line: #1A2840; --h-line2: #111827; --h-h: #F0F6FF; --h-h2: #E8F0FA; --h-t1: #C8D8EC; --h-t2: #CBD5E1; --h-t3: #8BA0BC; --h-t4: #8FA8C0; --h-t5: #6B8299; --h-t6: #6B8299; --h-t7: #2A3A52; --h-t8: #6B8299; --h-dot: #1E2D42; --h-b1: #4D8FE8; --h-b2: #7EB3F7; --h-b3: #93C5FD; --h-b4: #60A5FA; --h-okbg: #064E3B; --h-glass: rgba(255,255,255,0.02); --h-nav: rgba(8,12,20,0.96); --h-menu: rgba(8,12,20,0.98); --h-sh6: rgba(0,0,0,0.6); --h-sh5: rgba(0,0,0,0.5); --h-sh4: rgba(0,0,0,0.4); --h-w: #FFFFFF; --h-ok: #10B981; --h-err: #EF4444; --h-badge: #34D399; --h-tk3B82F6: #3B82F6; --h-tkFB923C: #FB923C; --h-tkA78BFA: #A78BFA; --h-tkF472B6: #F472B6; --h-tk10B981: #10B981; --h-tkF59E0B: #F59E0B; --h-tk34D399: #34D399; --h-tk818CF8: #818CF8; }
         :root[data-home-theme="light"] { --h-bg: #EEF2F7; --h-bg2: #E5EBF3; --h-card: #F7F9FC; --h-pop: #E1EBFB; --h-line: #CAD5E2; --h-line2: #CAD5E2; --h-h: #0F172A; --h-h2: #1E293B; --h-t1: #334155; --h-t2: #334155; --h-t3: #475A72; --h-t4: #475A72; --h-t5: #4A5C73; --h-t6: #51617A; --h-t7: #556680; --h-t8: #475A72; --h-dot: #B4C2D4; --h-b1: #1D4ED8; --h-b2: #1D4ED8; --h-b3: #1D4ED8; --h-b4: #1D4ED8; --h-okbg: #D1FAE5; --h-glass: #F7F9FC; --h-nav: rgba(238,242,247,0.95); --h-menu: rgba(238,242,247,0.98); --h-sh6: rgba(15,23,42,0.14); --h-sh5: rgba(15,23,42,0.14); --h-sh4: rgba(15,23,42,0.10); --h-w: #0F172A; --h-ok: #036B4F; --h-err: #B91C1C; --h-badge: #036B4F; --h-tk3B82F6: #1D4ED8; --h-tkFB923C: #B03A0B; --h-tkA78BFA: #7C3AED; --h-tkF472B6: #BE185D; --h-tk10B981: #036B4F; --h-tkF59E0B: #96460A; --h-tk34D399: #0B5F58; --h-tk818CF8: #4F46E5; }
         .theme-btn { width: 44px; height: 44px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--h-line); border-radius: 10px; color: var(--h-t3); cursor: pointer; transition: all 0.2s; }
         .theme-btn:hover { color: var(--h-w); border-color: #2563EB; }
@@ -620,7 +620,7 @@ export default function LandingPage() {
               </div>
             ))}
           </div>
-          <p style={{ textAlign: 'center', color: 'var(--h-t7)', fontSize: 13, marginTop: 40 }}>
+          <p style={{ textAlign: 'center', color: 'var(--h-t6)', fontSize: 13, marginTop: 40 }}>
             🔒 Early users — names anonymized for privacy
           </p>
         </div>
@@ -801,7 +801,7 @@ export default function LandingPage() {
               >
                 {waitlistLoading ? 'Securing your spot...' : '🏆 Claim Founding Member Spot →'}
               </button>
-              <p style={{ color: 'var(--h-t7)', fontSize: 12, textAlign: 'center', marginTop: 14 }}>No spam. No credit card needed to claim your spot.</p>
+              <p style={{ color: 'var(--h-t6)', fontSize: 12, textAlign: 'center', marginTop: 14 }}>No spam. No credit card needed to claim your spot.</p>
             </form>
           )}
         </div>
@@ -884,8 +884,8 @@ export default function LandingPage() {
           </div>
 
           <div style={{ borderTop: '1px solid var(--h-line2)', paddingTop: 20, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' as const, gap: 12 }}>
-            <p style={{ color: 'var(--h-t7)', fontSize: 12.5 }}>© 2026 eWork Social · Built for agencies, everywhere.</p>
-            <p style={{ color: 'var(--h-t7)', fontSize: 12 }}>A product of <strong style={{ color: 'var(--h-t8)' }}>Jben Logistics</strong> · RC: 1940369 · Lagos, Nigeria</p>
+            <p style={{ color: 'var(--h-t6)', fontSize: 12.5 }}>© 2026 eWork Social · Built for agencies, everywhere.</p>
+            <p style={{ color: 'var(--h-t6)', fontSize: 12 }}>A product of <strong style={{ color: 'var(--h-t8)' }}>Jben Logistics</strong> · RC: 1940369 · Lagos, Nigeria</p>
           </div>
         </div>
       </footer>
