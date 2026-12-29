@@ -332,9 +332,22 @@ export class AuthService {
     return { message: 'Password reset successfully. You can now log in.' };
   }
 
+  async updateProfile(userId: string, rawName: unknown) {
+    const name = typeof rawName === 'string' ? rawName.trim() : '';
+    if (!name) throw new BadRequestException('Please enter your name.');
+    if (name.length > 100) throw new BadRequestException('Name must be 100 characters or fewer.');
+    return this.prisma.user.update({ where: { id: userId }, data: { name }, select: { id: true, name: true } });
+  }
+
   async changePassword(userId: string, currentPassword: string, newPassword: string) {
+    if (typeof currentPassword !== 'string' || typeof newPassword !== 'string') {
+      throw new BadRequestException('Enter your current password and a new one.');
+    }
     const user = await this.prisma.user.findUnique({ where: { id: userId } });
-    if (!user || !user.password) throw new BadRequestException('User not found.');
+    if (!user) throw new BadRequestException('User not found.');
+    if (!user.password) {
+      throw new BadRequestException('This account signs in with Google and has no password yet. Use "Forgot password" on the sign-in page to set one.');
+    }
 
     const valid = await bcrypt.compare(currentPassword, user.password);
     if (!valid) throw new BadRequestException('Current password is incorrect.');

@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Get, Delete, Query, HttpCode, UseGuards, Request, Req, Res, UnauthorizedException } from '@nestjs/common';
+import { Body, Controller, Post, Get, Patch, Delete, Query, HttpCode, UseGuards, Request, Req, Res, UnauthorizedException } from '@nestjs/common';
 import { Throttle } from '@nestjs/throttler';
 import { ConfigService } from '@nestjs/config';
 import type { Response, Request as ExpressRequest } from 'express';
@@ -129,6 +129,12 @@ export class AuthController {
   @HttpCode(200)
   resetPassword(@Body() body: { token: string; password: string }) {
     return this.authService.resetPassword(body.token, body.password);
+  }
+
+  @Patch('profile')
+  @UseGuards(JwtGuard)
+  updateProfile(@Request() req: any, @Body() body: { name: string }) {
+    return this.authService.updateProfile(req.user.sub, body?.name);
   }
 
   @Post('change-password')

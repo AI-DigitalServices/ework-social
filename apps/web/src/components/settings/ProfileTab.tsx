@@ -3,21 +3,52 @@
 import { useState } from 'react';
 import { useAuthStore } from '@/store/auth.store';
 import { useRouter } from 'next/navigation';
+import api from '@/lib/api';
 import { Save, Trash2, AlertTriangle } from 'lucide-react';
 
 export default function ProfileTab() {
-  const { user, token, logout } = useAuthStore();
+  const { user, logout } = useAuthStore();
   const router = useRouter();
-  const [form, setForm] = useState({ name: user?.name || '', email: user?.email || '' });
-  const [saved, setSaved] = useState(false);
+  const [name, setName] = useState(user?.name || '');
+  const [saving, setSaving] = useState(false);
+  const [profileMsg, setProfileMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [changing, setChanging] = useState(false);
+  const [passwordMsg, setPasswordMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState('');
 
   const handleSave = async () => {
-    setSaved(true);
-    setTimeout(() => setSaved(false), 2000);
+    setSaving(true);
+    setProfileMsg(null);
+    try {
+      const { data } = await api.patch('/auth/profile', { name });
+      setName(data.name);
+      useAuthStore.setState((s) => ({ user: s.user ? { ...s.user, name: data.name } : null }));
+      setProfileMsg({ ok: true, text: 'Name saved.' });
+    } catch (err: any) {
+      setProfileMsg({ ok: false, text: err?.response?.data?.message || 'Could not save. Please try again.' });
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleChangePassword = async () => {
+    setChanging(true);
+    setPasswordMsg(null);
+    try {
+      await api.post('/auth/change-password', { currentPassword, newPassword });
+      setCurrentPassword('');
+      setNewPassword('');
+      setPasswordMsg({ ok: true, text: 'Password changed.' });
+    } catch (err: any) {
+      setPasswordMsg({ ok: false, text: err?.response?.data?.message || 'Could not change the password. Please try again.' });
+    } finally {
+      setChanging(false);
+    }
   };
 
   const handleDeleteAccount = async () => {
@@ -25,19 +56,11 @@ export default function ProfileTab() {
     setDeleting(true);
     setDeleteError('');
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/auth/delete-account`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      if (res.ok) {
-        logout();
-        router.push('/');
-      } else {
-        const data = await res.json();
-        setDeleteError(data.message || 'Failed to delete account');
-      }
-    } catch {
-      setDeleteError('Something went wrong. Please try again.');
+      await api.delete('/auth/delete-account');
+      logout();
+      router.push('/');
+    } catch (err: any) {
+      setDeleteError(err?.response?.data?.message || 'Something went wrong. Please try again.');
     } finally {
       setDeleting(false);
     }
@@ -63,24 +86,43 @@ export default function ProfileTab() {
         </div>
         <div className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
-            <input type="text" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
+            <label htmlFor="profile-name" className="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+            <input id="profile-name" type="text" autoComplete="name" maxLength={100} value={name} onChange={(e) => setName(e.target.value)}
               className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
-            <input type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })}
-              className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+            <label htmlFor="profile-email" className="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+            <input id="profile-email" type="email" value={user?.email || ''} readOnly aria-describedby="profile-email-help"
+              className="w-full px-4 py-3 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm" />
+            <p id="profile-email-help" className="text-xs text-slate-500 mt-1">To change your email, contact info@eworksocial.com.</p>
           </div>
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1">New Password</label>
-            <input type="password" placeholder="Leave blank to keep current"
-              className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
-          </div>
-          <button onClick={handleSave}
-            className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium transition ${saved ? 'bg-green-500 text-white' : 'bg-blue-600 text-white hover:bg-blue-700'}`}>
+          {profileMsg && <p role="status" className={`text-sm ${profileMsg.ok ? 'text-green-700' : 'text-red-600'}`}>{profileMsg.text}</p>}
+          <button onClick={handleSave} disabled={saving || !name.trim() || name.trim() === user?.name}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
             <Save className="w-4 h-4" />
-            {saved ? 'Saved!' : 'Save Changes'}
+            {saving ? 'Saving...' : 'Save name'}
+          </button>
+        </div>
+      </div>
+
+      {/* Password */}
+      <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-100">
+        <h3 className="font-bold text-slate-800 mb-4">Change Password</h3>
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="current-password" className="block text-sm font-medium text-slate-700 mb-1">Current Password</label>
+            <input id="current-password" type="password" autoComplete="current-password" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)}
+              className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+          </div>
+          <div>
+            <label htmlFor="new-password" className="block text-sm font-medium text-slate-700 mb-1">New Password (at least 8 characters)</label>
+            <input id="new-password" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
+              className="w-full px-4 py-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm" />
+          </div>
+          {passwordMsg && <p role="status" className={`text-sm ${passwordMsg.ok ? 'text-green-700' : 'text-red-600'}`}>{passwordMsg.text}</p>}
+          <button onClick={handleChangePassword} disabled={changing || !currentPassword || newPassword.length < 8}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium bg-blue-600 text-white hover:bg-blue-700 transition disabled:opacity-50 disabled:cursor-not-allowed">
+            {changing ? 'Changing...' : 'Change password'}
           </button>
         </div>
       </div>
