@@ -113,7 +113,7 @@ export class AnalyticsService {
 
   async getRecentPosts(workspaceId: string) {
     return this.prisma.post.findMany({
-      where: { workspaceId },
+      where: { workspaceId, archivedAt: null },
       include: { socialAccount: true },
       orderBy: { createdAt: 'desc' },
       take: 5,

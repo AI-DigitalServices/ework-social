@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Trash2, Clock, CheckCircle, AlertCircle, FileText, MoreVertical, RefreshCw, Edit2, X, Send, ClipboardCheck } from 'lucide-react';
+import { Trash2, Clock, CheckCircle, AlertCircle, FileText, MoreVertical, RefreshCw, Edit2, X, Send, ClipboardCheck, Archive, ArchiveRestore } from 'lucide-react';
 import { deletePostAction, retryPostAction, publishNowAction } from '@/actions/scheduler.actions';
 import EditPostModal from '@/components/scheduler/EditPostModal';
 import SendApprovalModal from '@/components/scheduler/SendApprovalModal';
@@ -21,9 +21,11 @@ interface Props {
   accounts: any[];       // all workspace social accounts — needed for EditPostModal
   onDeleted?: (id: string) => void;
   onUpdate?: () => void;
+  onArchive?: (post: any) => void;
+  onRestore?: (post: any) => void;
 }
 
-export default function PostCard({ post, accounts, onDeleted, onUpdate }: Props) {
+export default function PostCard({ post, accounts, onDeleted, onUpdate, onArchive, onRestore }: Props) {
   const [deleting, setDeleting] = useState(false);
   const [retrying, setRetrying] = useState(false);
   const [publishingNow, setPublishingNow] = useState(false);
@@ -41,6 +43,7 @@ export default function PostCard({ post, accounts, onDeleted, onUpdate }: Props)
       ? { icon: AlertCircle, color: 'text-amber-700 bg-amber-100', label: 'Changes requested' }
       : statusConfig[post.status] || statusConfig.DRAFT;
   const StatusIcon = status.icon;
+  const isArchived = !!post.archivedAt;
 
   const handleDelete = async () => {
     setDeleting(true);
@@ -87,7 +90,7 @@ export default function PostCard({ post, accounts, onDeleted, onUpdate }: Props)
             <span className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${status.color}`}>
               <StatusIcon className="w-3 h-3" />{status.label}
             </span>
-            {post.status === 'FAILED' && (
+            {post.status === 'FAILED' && !isArchived && (
               <button onClick={handleRetry} disabled={retrying}
                 className="flex items-center gap-1 px-2.5 py-1 bg-orange-100 text-orange-600 rounded-full text-xs font-medium hover:bg-orange-200 transition disabled:opacity-50">
                 <RefreshCw className={`w-3 h-3 ${retrying ? 'animate-spin' : ''}`} />
@@ -99,27 +102,41 @@ export default function PostCard({ post, accounts, onDeleted, onUpdate }: Props)
                 <MoreVertical className="w-4 h-4 text-slate-400" />
               </button>
               {showMenu && (
-                <div className="absolute right-0 top-8 bg-white border border-slate-200 rounded-xl shadow-lg z-10 overflow-hidden min-w-[150px]">
-                  {(post.status === 'DRAFT' || post.status === 'SCHEDULED') && (
+                <div className="absolute right-0 top-8 bg-white border border-slate-200 rounded-xl shadow-lg z-10 overflow-hidden min-w-[180px]">
+                  {!isArchived && (post.status === 'DRAFT' || post.status === 'SCHEDULED') && (
                     <button onClick={() => { handlePublishNow(); setShowMenu(false); }} disabled={publishingNow}
                       className="flex items-center gap-2 px-4 py-2.5 text-green-600 hover:bg-green-50 text-sm w-full">
                       <Send className="w-4 h-4" /> {publishingNow ? 'Publishing...' : 'Publish Now'}
                     </button>
                   )}
-                  {(post.status === 'DRAFT' || post.status === 'SCHEDULED') && (
+                  {!isArchived && (post.status === 'DRAFT' || post.status === 'SCHEDULED') && (
                     <button onClick={() => { setShowApprovalModal(true); setShowMenu(false); }}
                       className="flex items-center gap-2 px-4 py-2.5 text-purple-600 hover:bg-purple-50 text-sm w-full">
                       <ClipboardCheck className="w-4 h-4" /> Send for Approval
                     </button>
                   )}
-                  <button onClick={() => { setEditMode('edit'); setShowMenu(false); }}
-                    className="flex items-center gap-2 px-4 py-2.5 text-slate-600 hover:bg-slate-50 text-sm w-full">
-                    <Edit2 className="w-4 h-4" /> Edit
-                  </button>
+                  {isArchived && onRestore && (
+                    <button onClick={() => { onRestore(post); setShowMenu(false); }}
+                      className="flex items-center gap-2 px-4 py-2.5 text-blue-600 hover:bg-blue-50 text-sm w-full">
+                      <ArchiveRestore className="w-4 h-4" /> Restore
+                    </button>
+                  )}
+                  {!isArchived && (
+                    <button onClick={() => { setEditMode('edit'); setShowMenu(false); }}
+                      className="flex items-center gap-2 px-4 py-2.5 text-slate-600 hover:bg-slate-50 text-sm w-full">
+                      <Edit2 className="w-4 h-4" /> Edit
+                    </button>
+                  )}
                   <button onClick={() => { setEditMode('duplicate'); setShowMenu(false); }}
                     className="flex items-center gap-2 px-4 py-2.5 text-slate-600 hover:bg-slate-50 text-sm w-full">
-                    <X className="w-4 h-4 rotate-45" /> Duplicate
+                    <X className="w-4 h-4 rotate-45" /> {isArchived || post.status === 'PUBLISHED' ? 'Reuse as new post' : 'Duplicate'}
                   </button>
+                  {!isArchived && onArchive && post.status !== 'PENDING_APPROVAL' && (
+                    <button onClick={() => { onArchive(post); setShowMenu(false); }}
+                      className="flex items-center gap-2 px-4 py-2.5 text-slate-600 hover:bg-slate-50 text-sm w-full">
+                      <Archive className="w-4 h-4" /> Archive
+                    </button>
+                  )}
                   <button onClick={() => { setShowDeleteConfirm(true); setShowMenu(false); }} disabled={deleting}
                     className="flex items-center gap-2 px-4 py-2.5 text-red-500 hover:bg-red-50 text-sm w-full">
                     <Trash2 className="w-4 h-4" /> {deleting ? 'Deleting...' : 'Delete'}
@@ -199,7 +216,9 @@ export default function PostCard({ post, accounts, onDeleted, onUpdate }: Props)
         open={showDeleteConfirm}
         onOpenChange={setShowDeleteConfirm}
         title="Delete this post?"
-        description="This permanently removes the post and can't be undone."
+        description={post.status === 'PUBLISHED'
+          ? "This permanently removes it from eWork Social and can't be undone. The post stays live on the social platform. To keep a record, archive it instead."
+          : "This permanently removes the post and can't be undone. To keep it for later, archive it instead."}
         confirmLabel="Delete post"
         cancelLabel="Keep it"
         destructive

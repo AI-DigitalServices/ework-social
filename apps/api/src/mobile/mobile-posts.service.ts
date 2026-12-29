@@ -32,6 +32,7 @@ const POST_SELECT = {
   publishedAt: true,
   errorMessage: true,
   updatedAt: true,
+  archivedAt: true,
   socialAccount: { select: { platform: true, accountName: true } },
 } as const;
 
@@ -67,7 +68,7 @@ export class MobilePostsService {
     }
 
     const rows = await this.prisma.post.findMany({
-      where: { workspaceId, ...(status ? { status: status as any } : {}) },
+      where: { workspaceId, archivedAt: null, ...(status ? { status: status as any } : {}) },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: limit + 1,
       ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
@@ -305,7 +306,7 @@ export class MobilePostsService {
   /** Loads the post and the caller's role in its workspace; unknown or foreign posts look identical (404). */
   private async loadPost(postId: string, userId: string) {
     const post = await this.prisma.post.findUnique({ where: { id: postId }, select: POST_SELECT });
-    if (!post) throw new NotFoundException('Post not found');
+    if (!post || post.archivedAt) throw new NotFoundException('Post not found');
 
     const member = await this.prisma.workspaceMember.findFirst({
       where: { workspaceId: post.workspaceId, userId },

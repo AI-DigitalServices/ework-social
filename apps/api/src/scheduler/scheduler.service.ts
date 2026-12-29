@@ -24,12 +24,62 @@ export class SchedulerService {
     private webhooks: WebhooksService,
   ) {}
 
-  async getPosts(workspaceId: string) {
+  /** Working posts by default; `archived` returns only the archive. */
+  async getPosts(workspaceId: string, archived = false) {
     return this.prisma.post.findMany({
-      where: { workspaceId },
+      where: { workspaceId, archivedAt: archived ? { not: null } : null },
       include: { socialAccount: true, client: true, approval: { select: { status: true, clientName: true } } },
-      orderBy: { createdAt: 'desc' },
+      orderBy: archived ? { archivedAt: 'desc' } : { createdAt: 'desc' },
     });
+  }
+
+  /**
+   * Hide posts from the working lists without losing them. A scheduled post is
+   * unscheduled first, so nothing hidden can go out. Posts waiting for a client's
+   * answer are skipped. `role` is the role verified for this workspaceId.
+   */
+  async archivePosts(workspaceId: string, rawIds: unknown, role: string) {
+    const ids = await this.assertBulkWrite(workspaceId, rawIds, role);
+    const now = new Date();
+    const mine = { id: { in: ids }, workspaceId, archivedAt: null };
+    const [unscheduled, rest] = await this.prisma.$transaction([
+      this.prisma.post.updateMany({
+        where: { ...mine, status: 'SCHEDULED' },
+        data: { status: 'DRAFT', scheduledAt: null, archivedAt: now },
+      }),
+      this.prisma.post.updateMany({
+        where: { ...mine, status: { in: ['DRAFT', 'FAILED', 'PUBLISHED'] } },
+        data: { archivedAt: now },
+      }),
+    ]);
+    const archived = unscheduled.count + rest.count;
+    return { archived, unscheduled: unscheduled.count, skipped: ids.length - archived };
+  }
+
+  /** Bring archived posts back. They return as they were; a cancelled schedule is not put back. */
+  async unarchivePosts(workspaceId: string, rawIds: unknown, role: string) {
+    const ids = await this.assertBulkWrite(workspaceId, rawIds, role);
+    const res = await this.prisma.post.updateMany({
+      where: { id: { in: ids }, workspaceId, archivedAt: { not: null } },
+      data: { archivedAt: null },
+    });
+    return { restored: res.count };
+  }
+
+  private async assertBulkWrite(workspaceId: string, rawIds: unknown, role: string): Promise<string[]> {
+    assertWriterRole(role);
+    if (!workspaceId) throw new BadRequestException('workspaceId is required.');
+    if (!Array.isArray(rawIds) || rawIds.length === 0 || rawIds.some((x) => typeof x !== 'string' || !x)) {
+      throw new BadRequestException('Choose at least one post.');
+    }
+    const ids = [...new Set(rawIds as string[])];
+    if (ids.length > 200) throw new BadRequestException('Choose up to 200 posts at a time.');
+    await this.planGuard.assertCanWrite(workspaceId);
+    return ids;
+  }
+
+  private assertNotArchived(post: { archivedAt?: Date | null }) {
+    if (post.archivedAt) throw new BadRequestException('This post is archived. Restore it first.');
   }
 
   /**
@@ -71,7 +121,7 @@ export class SchedulerService {
   private async assertPostWriteAccess(postId: string, userId: string) {
     const post = await this.prisma.post.findUnique({
       where: { id: postId },
-      select: { id: true, workspaceId: true, status: true },
+      select: { id: true, workspaceId: true, status: true, archivedAt: true },
     });
     if (!post) throw new NotFoundException('Post not found');
 
@@ -125,7 +175,7 @@ export class SchedulerService {
   }
 
   async updatePost(id: string, dto: Partial<CreatePostDto>, userId: string) {
-    await this.assertPostWriteAccess(id, userId);
+    this.assertNotArchived(await this.assertPostWriteAccess(id, userId));
     return this.prisma.post.update({
       where: { id },
       data: {
@@ -157,6 +207,7 @@ export class SchedulerService {
     const duePosts = await this.prisma.post.findMany({
       where: {
         status: 'SCHEDULED',
+        archivedAt: null,
         scheduledAt: { lte: now },
         workspace: {
           subscription: {
@@ -290,6 +341,7 @@ export class SchedulerService {
 
   async retryPost(postId: string, userId: string) {
     const current = await this.assertPostWriteAccess(postId, userId);
+    this.assertNotArchived(current);
     if (current.status !== 'FAILED') {
       throw new BadRequestException('Only failed posts can be retried.');
     }
@@ -301,7 +353,7 @@ export class SchedulerService {
 
 
   async publishNow(postId: string, userId: string) {
-    await this.assertPostWriteAccess(postId, userId);
+    this.assertNotArchived(await this.assertPostWriteAccess(postId, userId));
     const post = await this.prisma.post.findUnique({
       where: { id: postId },
       include: { socialAccount: true },

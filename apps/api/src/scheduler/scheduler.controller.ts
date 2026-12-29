@@ -13,8 +13,19 @@ export class SchedulerController {
   constructor(private schedulerService: SchedulerService) {}
 
   @Get('posts')
-  getPosts(@Query('workspaceId') workspaceId: string) {
-    return this.schedulerService.getPosts(workspaceId);
+  getPosts(@Query('workspaceId') workspaceId: string, @Query('archived') archived?: string) {
+    return this.schedulerService.getPosts(workspaceId, archived === '1');
+  }
+
+  // req.workspaceRole is the role WorkspaceMemberGuard verified for body.workspaceId
+  @Post('posts/archive')
+  archivePosts(@Body() body: { workspaceId: string; ids: string[] }, @Request() req: any) {
+    return this.schedulerService.archivePosts(body?.workspaceId, body?.ids, req.workspaceRole ?? 'NONE');
+  }
+
+  @Post('posts/unarchive')
+  unarchivePosts(@Body() body: { workspaceId: string; ids: string[] }, @Request() req: any) {
+    return this.schedulerService.unarchivePosts(body?.workspaceId, body?.ids, req.workspaceRole ?? 'NONE');
   }
 
   @Post('posts')
