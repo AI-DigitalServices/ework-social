@@ -147,7 +147,9 @@ export default function Sidebar({ onToggle }: { onToggle?: (open: boolean) => vo
   // Show the workspace switcher only when there is genuinely more than one
   // workspace to switch between. A client who only has access to a single
   // workspace (their invited one) should see a plain label, not a dropdown.
-  const canSwitchWorkspace = workspaces.length > 1;
+  // Owners always get the menu, because it also holds 'New workspace'.
+  const canCreateWorkspace = workspaces.some(w => w.isOwner);
+  const canSwitchWorkspace = workspaces.length > 1 || canCreateWorkspace;
 
   const switchWorkspace = (ws: typeof workspace) => {
     if (!ws || ws.id === workspace?.id) { setWsOpen(false); return; }
@@ -216,6 +218,8 @@ export default function Sidebar({ onToggle }: { onToggle?: (open: boolean) => vo
             {canSwitchWorkspace ? (
             <button
               onClick={() => setWsOpen(v => !v)}
+              aria-expanded={wsOpen}
+              aria-label={`Workspace menu, current: ${workspace?.name ?? ''}`}
               className="w-full flex items-center justify-between px-3 py-2.5 bg-slate-800 hover:bg-slate-700 rounded-lg transition-colors group"
             >
               <div className="flex items-center gap-2 min-w-0">
@@ -273,7 +277,7 @@ export default function Sidebar({ onToggle }: { onToggle?: (open: boolean) => vo
                 <div className="border-t border-slate-700" />
 
                 {/* Create new workspace — only for owners, not for invited client members */}
-                {workspaces.some(w => w.isOwner) && (!showCreate ? (
+                {canCreateWorkspace && (!showCreate ? (
                   <button
                     onClick={() => setShowCreate(true)}
                     className="w-full flex items-center gap-2 px-3 py-2.5 text-blue-400 hover:bg-slate-700 transition-colors text-sm font-medium"
