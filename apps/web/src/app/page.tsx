@@ -588,7 +588,7 @@ export default function LandingPage() {
               },
               {
                 q: "How does the 7-day free trial work?",
-                a: "You get everything in the Growth plan for 7 days — no credit card required. After 7 days, you choose a plan or stay on the free tier with limited features.",
+                a: "You get Growth plan features for 7 days, with trial limits (such as 1 workspace) — no credit card required. After 7 days, you choose a plan or stay on the free tier with limited features.",
               },
               {
                 q: "Can I invite my team members?",
