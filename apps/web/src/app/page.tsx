@@ -567,65 +567,6 @@ export default function LandingPage() {
       </section>
 
 
-      {/* TESTIMONIALS */}
-      <section className="section-pad" style={{ paddingTop: 100, paddingBottom: 100, background: 'var(--h-bg2)', borderTop: '1px solid var(--h-line)' }}>
-        <div style={{ maxWidth: 1100, margin: '0 auto' }}>
-          <div style={{ textAlign: 'center', marginBottom: 64 }}>
-            <span className="section-label">Early Feedback</span>
-            <h2 style={{ fontFamily: 'Libre Baskerville, serif', fontSize: 'clamp(28px, 4vw, 42px)', fontWeight: 700, letterSpacing: '-1px', color: 'var(--h-h)', marginBottom: 16 }}>
-              What agencies are saying
-            </h2>
-            <p style={{ color: 'var(--h-t5)', fontSize: 16, maxWidth: 520, margin: '0 auto' }}>
-              Real feedback from our early users and founding community members.
-            </p>
-          </div>
-          <div className="m-scroll" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 24 }}>
-            {[
-              {
-                quote: "This is exactly what agencies need. The CRM + scheduler combo in one tool is a game changer for managing multiple clients.",
-                name: "Agency Owner",
-                title: "Digital Marketing Agency, New York",
-                initials: "AO",
-                color: "#2563EB",
-              },
-              {
-                quote: "Finally a tool that handles scheduling, CRM and analytics in one place. I switched from three separate tools and haven't looked back.",
-                name: "Social Media Manager",
-                title: "Creative Agency, London",
-                initials: "SM",
-                color: "#7C3AED",
-              },
-              {
-                quote: "The automated follow-up emails and CRM pipeline save me hours every week. I set it once and it keeps my leads warm automatically.",
-                name: "Freelance Strategist",
-                title: "Digital Consultant, Toronto",
-                initials: "FS",
-                color: "#059669",
-              },
-            ].map((t, i) => (
-              <div key={i} style={{ background: 'var(--h-card)', border: '1px solid var(--h-line)', borderRadius: 20, padding: '32px 28px', display: 'flex', flexDirection: 'column', gap: 24 }}>
-                <div style={{ display: 'flex', gap: 4 }}>
-                  {[...Array(5)].map((_, j) => (
-                    <span key={j} style={{ color: '#F59E0B', fontSize: 16 }}>★</span>
-                  ))}
-                </div>
-                <p style={{ color: 'var(--h-t4)', fontSize: 15, lineHeight: 1.75, fontStyle: 'italic', flex: 1 }}>"{t.quote}"</p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <div style={{ width: 42, height: 42, background: t.color, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 700, fontSize: 14, flexShrink: 0 }}>{t.initials}</div>
-                  <div>
-                    <p style={{ color: 'var(--h-h2)', fontWeight: 600, fontSize: 14 }}>{t.name}</p>
-                    <p style={{ color: 'var(--h-t6)', fontSize: 12 }}>{t.title}</p>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <p style={{ textAlign: 'center', color: 'var(--h-t6)', fontSize: 13, marginTop: 40 }}>
-            🔒 Early users — names anonymized for privacy
-          </p>
-        </div>
-      </section>
-
       {/* FAQ */}
       <section className="m-pad" style={{ padding: '100px 48px', borderTop: '1px solid var(--h-line)' }}>
         <div style={{ maxWidth: 780, margin: '0 auto' }}>
