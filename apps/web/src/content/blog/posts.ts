@@ -1311,6 +1311,7 @@ const allPosts: BlogPost[] = [
 
 <h2>Turn leads into conversations</h2>
 <p>Once a lead is in the CRM, you can follow up where they already are. Pair lead capture with the Engagement Hub, described in <a href="/blog/ai-powered-social-media-engagement-dms-comments">our guide to managing DMs and comments</a>, to keep every conversation in one place.</p>
+<p>For people who agreed to hear from you by email, an email platform such as <a href="https://utobo.com/email">utobo Email</a> can handle newsletters and follow-up sequences alongside your social media.</p>
 
 <p>Not sure the Growth plan is the right fit? Read <a href="/blog/which-social-media-management-plan-starter-vs-growth-vs-agency-pro">how to choose between Starter, Growth and Agency Pro</a>, or <a href="/register">start your free trial</a> to set up your first form. You can also see how this fits into the rest of the release in the <a href="/blog/whats-new-in-ework-social-november-2026-product-update">November 2026 product update</a>.</p>
 `,
