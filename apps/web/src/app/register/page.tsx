@@ -288,6 +288,7 @@ function RegisterContent() {
                     <p style={{ color: '#F59E0B', fontSize: 12, fontWeight: 700, margin: 0 }}>Founding Member Pricing Available</p>
                     <p style={{ color: '#4A6080', fontSize: 11, margin: 0 }}>Locked in at 50% off Agency Pro — forever.</p>
                   </div>
+                  <a href="https://www.eworksocial.com/#waitlist" target="_blank" rel="noopener noreferrer" style={{ marginLeft: 'auto', flexShrink: 0, color: '#F59E0B', fontSize: 12, fontWeight: 700, textDecoration: 'underline', padding: '8px 0' }}>Claim your spot →</a>
                 </div>
               )}
 

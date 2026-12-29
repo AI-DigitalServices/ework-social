@@ -135,7 +135,7 @@ export default function LandingPage() {
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Libre+Baskerville:ital,wght@0,700;1,700&display=swap');
         :root { --h-bg: #080C14; --h-bg2: #070B12; --h-card: #0C1524; --h-pop: #0A1830; --h-line: #1A2840; --h-line2: #111827; --h-h: #F0F6FF; --h-h2: #E8F0FA; --h-t1: #C8D8EC; --h-t2: #CBD5E1; --h-t3: #8BA0BC; --h-t4: #8FA8C0; --h-t5: #6B8299; --h-t6: #4A6080; --h-t7: #2A3A52; --h-t8: #3A5070; --h-dot: #1E2D42; --h-b1: #4D8FE8; --h-b2: #7EB3F7; --h-b3: #93C5FD; --h-b4: #60A5FA; --h-okbg: #064E3B; --h-glass: rgba(255,255,255,0.02); --h-nav: rgba(8,12,20,0.96); --h-menu: rgba(8,12,20,0.98); --h-sh6: rgba(0,0,0,0.6); --h-sh5: rgba(0,0,0,0.5); --h-sh4: rgba(0,0,0,0.4); --h-w: #FFFFFF; --h-ok: #10B981; --h-err: #EF4444; --h-badge: #34D399; --h-tk3B82F6: #3B82F6; --h-tkFB923C: #FB923C; --h-tkA78BFA: #A78BFA; --h-tkF472B6: #F472B6; --h-tk10B981: #10B981; --h-tkF59E0B: #F59E0B; --h-tk34D399: #34D399; --h-tk818CF8: #818CF8; }
-        :root[data-home-theme="light"] { --h-bg: #FFFFFF; --h-bg2: #F5F8FC; --h-card: #FFFFFF; --h-pop: #EFF5FF; --h-line: #DCE5F0; --h-line2: #DCE5F0; --h-h: #0F172A; --h-h2: #1E293B; --h-t1: #334155; --h-t2: #334155; --h-t3: #475A72; --h-t4: #475A72; --h-t5: #52657D; --h-t6: #5B6B80; --h-t7: #607088; --h-t8: #475A72; --h-dot: #C5D2E2; --h-b1: #2563EB; --h-b2: #1D4ED8; --h-b3: #1D4ED8; --h-b4: #2563EB; --h-okbg: #D1FAE5; --h-glass: #FFFFFF; --h-nav: rgba(255,255,255,0.94); --h-menu: rgba(255,255,255,0.98); --h-sh6: rgba(15,23,42,0.14); --h-sh5: rgba(15,23,42,0.14); --h-sh4: rgba(15,23,42,0.10); --h-w: #0F172A; --h-ok: #047857; --h-err: #DC2626; --h-badge: #047857; --h-tk3B82F6: #2563EB; --h-tkFB923C: #C2410C; --h-tkA78BFA: #7C3AED; --h-tkF472B6: #BE185D; --h-tk10B981: #047857; --h-tkF59E0B: #B45309; --h-tk34D399: #0F766E; --h-tk818CF8: #4F46E5; }
+        :root[data-home-theme="light"] { --h-bg: #EEF2F7; --h-bg2: #E5EBF3; --h-card: #F7F9FC; --h-pop: #E1EBFB; --h-line: #CAD5E2; --h-line2: #CAD5E2; --h-h: #0F172A; --h-h2: #1E293B; --h-t1: #334155; --h-t2: #334155; --h-t3: #475A72; --h-t4: #475A72; --h-t5: #4A5C73; --h-t6: #51617A; --h-t7: #556680; --h-t8: #475A72; --h-dot: #B4C2D4; --h-b1: #1D4ED8; --h-b2: #1D4ED8; --h-b3: #1D4ED8; --h-b4: #1D4ED8; --h-okbg: #D1FAE5; --h-glass: #F7F9FC; --h-nav: rgba(238,242,247,0.95); --h-menu: rgba(238,242,247,0.98); --h-sh6: rgba(15,23,42,0.14); --h-sh5: rgba(15,23,42,0.14); --h-sh4: rgba(15,23,42,0.10); --h-w: #0F172A; --h-ok: #036B4F; --h-err: #B91C1C; --h-badge: #036B4F; --h-tk3B82F6: #1D4ED8; --h-tkFB923C: #B03A0B; --h-tkA78BFA: #7C3AED; --h-tkF472B6: #BE185D; --h-tk10B981: #036B4F; --h-tkF59E0B: #96460A; --h-tk34D399: #0B5F58; --h-tk818CF8: #4F46E5; }
         .theme-btn { width: 44px; height: 44px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--h-line); border-radius: 10px; color: var(--h-t3); cursor: pointer; transition: all 0.2s; }
         .theme-btn:hover { color: var(--h-w); border-color: #2563EB; }
         .theme-btn:focus-visible { outline: 2px solid #2563EB; outline-offset: 2px; }
@@ -327,7 +327,7 @@ export default function LandingPage() {
               { Icon: Zap, label: 'Autopilot', color: 'var(--h-tkFB923C)' },
               { Icon: Brain, label: 'Brand Brain', color: 'var(--h-tkA78BFA)' },
               { Icon: ImagePlus, label: 'AI Creative Studio', color: 'var(--h-tkF472B6)' },
-              { Icon: Calendar, label: '8-Platform Publishing', color: 'var(--h-tk10B981)' },
+              { Icon: Calendar, label: '9-Platform Publishing', color: 'var(--h-tk10B981)' },
               { Icon: MessageSquareReply, label: 'Engagement Hub', color: 'var(--h-tkF59E0B)' },
               { Icon: Workflow, label: 'Zapier / Make / n8n', color: 'var(--h-tk34D399)' },
               { Icon: Shield, label: 'Multi-Tenant Security', color: 'var(--h-tk818CF8)' },
@@ -335,7 +335,7 @@ export default function LandingPage() {
               { Icon: Zap, label: 'Autopilot', color: 'var(--h-tkFB923C)' },
               { Icon: Brain, label: 'Brand Brain', color: 'var(--h-tkA78BFA)' },
               { Icon: ImagePlus, label: 'AI Creative Studio', color: 'var(--h-tkF472B6)' },
-              { Icon: Calendar, label: '8-Platform Publishing', color: 'var(--h-tk10B981)' },
+              { Icon: Calendar, label: '9-Platform Publishing', color: 'var(--h-tk10B981)' },
               { Icon: MessageSquareReply, label: 'Engagement Hub', color: 'var(--h-tkF59E0B)' },
               { Icon: Workflow, label: 'Zapier / Make / n8n', color: 'var(--h-tk34D399)' },
               { Icon: Shield, label: 'Multi-Tenant Security', color: 'var(--h-tk818CF8)' },
@@ -364,7 +364,7 @@ export default function LandingPage() {
             { Icon: Sparkles, title: 'AI Agent & Autopilot', desc: 'Give it a campaign brief and it proposes a whole week of on-brand posts — grounded in your analytics, inbox, and clients. Put it on Autopilot and it runs itself on a schedule. Nothing publishes without your approval.', color: '#3B82F6' },
             { Icon: Brain, title: 'Brand Brain', desc: 'The agent learns your voice from your own published posts and clients, so every draft sounds like your brand — not generic AI. Semantic memory that gets sharper over time.', color: '#8B5CF6' },
             { Icon: ImagePlus, title: 'AI Creative Studio', desc: 'Describe an image and get it in seconds (OpenAI + Google Gemini), saved to a searchable, auto-tagged asset library. The agent can even create matching visuals for its own drafts.', color: '#EC4899' },
-            { Icon: Calendar, title: 'Publish to 8 Platforms', desc: 'Schedule and publish across Instagram, Facebook, LinkedIn, TikTok, YouTube, X, Threads and Bluesky — from one dashboard, with bulk scheduling and a calendar view.', color: '#10B981' },
+            { Icon: Calendar, title: 'Publish to 9 Platforms', desc: 'Schedule and publish across Instagram, Facebook, LinkedIn, TikTok, YouTube, X, Threads, Bluesky and Google Business Profile — from one dashboard, with bulk scheduling and a calendar view.', color: '#10B981' },
             { Icon: MessageSquareReply, title: 'Engagement Hub', desc: 'Every DM and comment across platforms in one inbox, with AI reply suggestions and a keyword auto-responder that updates your CRM automatically.', color: '#F59E0B' },
             { Icon: Workflow, title: 'Automation & Integrations', desc: 'Bring your own AI key (OpenAI/Gemini/Voyage), and connect Zapier, Make, or n8n via signed webhooks to wire eWork into your whole stack. White-label on Agency Pro.', color: '#14B8A6' },
           ].map((f, i) => (
@@ -446,6 +446,8 @@ export default function LandingPage() {
               { platform: 'TWITTER',  name: 'Twitter/X', status: 'Live',        textColor: 'var(--h-ok)', bgColor: 'var(--h-okbg)' },
               { platform: 'FACEBOOK', name: 'Facebook',  status: 'Live',        textColor: 'var(--h-ok)', bgColor: 'var(--h-okbg)' },
               { platform: 'INSTAGRAM',name: 'Instagram', status: 'Live',        textColor: 'var(--h-ok)', bgColor: 'var(--h-okbg)' },
+              { platform: 'THREADS',  name: 'Threads',   status: 'Live',        textColor: 'var(--h-ok)', bgColor: 'var(--h-okbg)' },
+              { platform: 'GOOGLE_BUSINESS', name: 'Google Business Profile', status: 'Live',        textColor: 'var(--h-ok)', bgColor: 'var(--h-okbg)' },
               { platform: 'PINTEREST',name: 'Pinterest', status: 'Coming Soon', textColor: 'var(--h-t5)', bgColor: 'var(--h-line)' },
               { platform: 'WHATSAPP', name: 'WhatsApp',  status: 'Coming Soon', textColor: 'var(--h-t5)', bgColor: 'var(--h-line)' },
             ].map((p, i) => (
@@ -637,7 +639,7 @@ export default function LandingPage() {
             {[
               {
                 q: "What social media platforms does eWork Social support?",
-                a: "LinkedIn, TikTok, Bluesky, YouTube, Facebook, and Instagram are all fully live. Twitter/X is available on Growth plan and above. Pinterest and WhatsApp are coming soon.",
+                a: "Facebook, Instagram, LinkedIn, TikTok, YouTube, Threads, Bluesky, X (Twitter) and Google Business Profile are all live. X and Google Business Profile are available on the Growth plan and above. Pinterest and WhatsApp are coming soon.",
               },
               {
                 q: "Can I manage multiple clients from one account?",
@@ -645,7 +647,7 @@ export default function LandingPage() {
               },
               {
                 q: "How does the 7-day free trial work?",
-                a: "You get full access to all Pro features for 7 days — no credit card required. After 7 days, you choose a plan or stay on the free tier with limited features.",
+                a: "You get everything in the Growth plan for 7 days — no credit card required. After 7 days, you choose a plan or stay on the free tier with limited features.",
               },
               {
                 q: "Can I invite my team members?",
@@ -687,7 +689,7 @@ export default function LandingPage() {
               Join early. Pay less. Forever.
             </h2>
             <p style={{ color: 'var(--h-t5)', fontSize: 17, lineHeight: 1.75, maxWidth: 560, margin: '0 auto' }}>
-              We&apos;re opening early access to a limited group of Founding Members before our public launch. Lock in 50% off Agency Pro, forever, and help shape the product.
+              eWork Social is live, and founding spots are still open. Claim one of 50 to lock in 50% off Agency Pro, forever, and help shape what we build next.
             </p>
           </div>
 
@@ -712,7 +714,7 @@ export default function LandingPage() {
           <div className="m-two" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: 12, marginBottom: 40 }}>
             {[
               { icon: '💰', title: '50% off Agency Pro, forever', desc: 'Locked in at founding price' },
-              { icon: '🚀', title: 'Priority early access', desc: 'Before public launch' },
+              { icon: '🚀', title: 'Help shape the product', desc: 'Your feedback guides what we build' },
               { icon: '🏅', title: 'Founding Member badge', desc: 'On your workspace profile' },
               { icon: '📞', title: 'Direct founder access', desc: 'WhatsApp & email support' },
             ].map((perk, i) => (
@@ -732,22 +734,22 @@ export default function LandingPage() {
               <div style={{ fontSize: 52, marginBottom: 16 }}>🎉</div>
               <h3 style={{ color: 'var(--h-h)', fontSize: 24, fontWeight: 700, marginBottom: 10 }}>You&apos;re Founding Member #{waitlistSuccess.position}!</h3>
               <p style={{ color: 'var(--h-t5)', fontSize: 15, lineHeight: 1.7, maxWidth: 460, margin: '0 auto 20px' }}>
-                We&apos;ve sent a confirmation to your inbox with all your Founding Member perks. We&apos;ll be in touch the moment early access opens.
+                We&apos;ve sent a confirmation to your inbox with all your Founding Member perks. We&apos;ll be in touch with the next step.
               </p>
               <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: 'rgba(16,185,129,0.1)', border: '1px solid rgba(16,185,129,0.2)', borderRadius: 8, padding: '8px 16px', marginBottom: 28 }}>
                 <span style={{ color: 'var(--h-ok)', fontSize: 13, fontWeight: 600 }}>✓ Check your email for confirmation</span>
               </div>
-              <p style={{ color: 'var(--h-t6)', fontSize: 13, marginBottom: 14 }}>Know someone who&apos;d love this? Share the waitlist 👇</p>
+              <p style={{ color: 'var(--h-t6)', fontSize: 13, marginBottom: 14 }}>Know someone who&apos;d love this? Share the offer 👇</p>
               <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
                 <a
-                  href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`I just joined the eWork Social waitlist as Founding Member #${waitlistSuccess.position} 🎉\n\nAn all-in-one social media management platform for agencies, creators & brands.\n\nGet early access + 50% off → https://www.eworksocial.com #SocialMediaManagement`)}`}
+                  href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`I just became eWork Social Founding Member #${waitlistSuccess.position} 🎉\n\nAn all-in-one social media management platform for agencies, creators & brands.\n\n50% off Agency Pro for founding members → https://www.eworksocial.com #SocialMediaManagement`)}`}
                   target="_blank" rel="noopener noreferrer"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#000', color: '#fff', fontSize: 13, fontWeight: 600, padding: '10px 20px', borderRadius: 8, textDecoration: 'none' }}
                 >
                   𝕏 Share on X
                 </a>
                 <a
-                  href={`https://wa.me/?text=${encodeURIComponent(`I just joined the eWork Social waitlist 🎉 — it's an all-in-one social media management platform for agencies, creators & brands. Get early access + 50% off here: https://www.eworksocial.com`)}`}
+                  href={`https://wa.me/?text=${encodeURIComponent(`I just became an eWork Social Founding Member 🎉 — it's an all-in-one social media management platform for agencies, creators & brands. Founding members get 50% off Agency Pro: https://www.eworksocial.com`)}`}
                   target="_blank" rel="noopener noreferrer"
                   style={{ display: 'inline-flex', alignItems: 'center', gap: 8, background: '#25D366', color: '#fff', fontSize: 13, fontWeight: 600, padding: '10px 20px', borderRadius: 8, textDecoration: 'none' }}
                 >
@@ -799,7 +801,7 @@ export default function LandingPage() {
               >
                 {waitlistLoading ? 'Securing your spot...' : '🏆 Claim Founding Member Spot →'}
               </button>
-              <p style={{ color: 'var(--h-t7)', fontSize: 12, textAlign: 'center', marginTop: 14 }}>No spam. No credit card. Just early access and a great deal.</p>
+              <p style={{ color: 'var(--h-t7)', fontSize: 12, textAlign: 'center', marginTop: 14 }}>No spam. No credit card needed to claim your spot.</p>
             </form>
           )}
         </div>
