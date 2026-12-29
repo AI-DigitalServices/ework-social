@@ -69,19 +69,12 @@ function TwitterConnectModal({ onClose }: { onClose: () => void }) {
     setLoading(true);
     setError('');
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/twitter/auth-url?workspaceId=${workspace.id}`,
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
-      if (!res.ok) {
-        const body = await res.json().catch(() => ({}));
-        throw new Error(body?.message || 'Could not generate Twitter authorisation URL');
-      }
-      const { url } = await res.json();
+      const { data } = await api.get(`/twitter/auth-url?workspaceId=${workspace.id}`);
+      const { url } = data;
       // Hand off to Twitter — callback lands back at /twitter/callback on the API
       window.location.href = url;
     } catch (err: any) {
-      setError(err.message || 'Something went wrong. Please try again.');
+      setError(err?.response?.data?.message || 'Something went wrong. Please try again.');
       setLoading(false);
     }
   };
@@ -311,18 +304,10 @@ export default function SocialAccountsTab() {
   const handleConnectLinkedInOrg = async () => {
     if (!workspace?.id || !token) return;
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/social/linkedin-org/auth-url?workspaceId=${workspace.id}`,
-        { headers: { Authorization: `Bearer ${token}` } },
-      );
-      if (res.ok) {
-        const { url } = await res.json();
-        window.location.href = url;
-      } else {
-        showToast('error', 'Could not start LinkedIn Company Pages connection. Try again.');
-      }
-    } catch {
-      showToast('error', 'Network error. Please try again.');
+      const { data } = await api.get(`/social/linkedin-org/auth-url?workspaceId=${workspace.id}`);
+      window.location.href = data.url;
+    } catch (err: any) {
+      showToast('error', err?.response?.data?.message || 'Could not start LinkedIn Company Pages connection. Try again.');
     }
   };
 
@@ -339,18 +324,10 @@ export default function SocialAccountsTab() {
         platformId === 'google-business' ? 'gbp/auth-url' :
         platformId === 'threads' ? 'threads/auth-url' :
         'facebook/auth-url';
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/social/${authUrlEndpoint}?workspaceId=${workspace.id}`,
-        { headers: { Authorization: `Bearer ${token}` } }
-      );
-      if (res.ok) {
-        const { url } = await res.json();
-        window.location.href = url;
-      } else {
-        showToast('error', 'We could not start the connection just now. Please try again in a moment, and contact support if it keeps happening.');
-      }
-    } catch (err) {
-      showToast('error', 'Network error. Please try again.');
+      const { data } = await api.get(`/social/${authUrlEndpoint}?workspaceId=${workspace.id}`);
+      window.location.href = data.url;
+    } catch (err: any) {
+      showToast('error', err?.response?.data?.message || 'We could not start the connection just now. Please try again in a moment, and contact support if it keeps happening.');
     }
   };
 
@@ -358,20 +335,11 @@ export default function SocialAccountsTab() {
     if (!workspace?.id || !token) return;
     setDisconnecting(accountId);
     try {
-      const res = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/social/accounts/${accountId}`,
-        {
-          method: 'DELETE',
-          headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-          body: JSON.stringify({ workspaceId: workspace.id }),
-        }
-      );
-      if (res.ok) {
-        setAccounts(prev => prev.filter(a => a.id !== accountId));
-        showToast('success', `Disconnected ${accountName}`);
-      }
-    } catch (err) {
-      showToast('error', 'Failed to disconnect. Try again.');
+      await api.delete(`/social/accounts/${accountId}`, { data: { workspaceId: workspace.id } });
+      setAccounts(prev => prev.filter(a => a.id !== accountId));
+      showToast('success', `Disconnected ${accountName}`);
+    } catch (err: any) {
+      showToast('error', err?.response?.data?.message || 'Failed to disconnect. Try again.');
     } finally {
       setDisconnecting(null);
       setPendingDisconnect(null);
