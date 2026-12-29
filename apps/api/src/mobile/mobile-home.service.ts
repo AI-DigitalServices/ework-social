@@ -45,8 +45,8 @@ export class MobileHomeService {
       unreadNotifications,
     ] = await Promise.all([
       this.prisma.post.count({ where: { workspaceId, status: 'SCHEDULED' } }),
-      this.prisma.post.count({ where: { workspaceId, status: 'DRAFT' } }),
-      this.prisma.post.count({ where: { workspaceId, status: 'FAILED' } }),
+      this.prisma.post.count({ where: { workspaceId, status: 'DRAFT', archivedAt: null } }),
+      this.prisma.post.count({ where: { workspaceId, status: 'FAILED', archivedAt: null } }),
       this.prisma.post.count({ where: { workspaceId, status: 'PENDING_APPROVAL' } }),
       this.prisma.post.count({ where: { workspaceId, status: 'PUBLISHED', publishedAt: { gte: weekAgo } } }),
       this.prisma.post.findMany({
@@ -56,7 +56,7 @@ export class MobileHomeService {
         select: postSelect,
       }),
       this.prisma.post.findMany({
-        where: { workspaceId, status: 'FAILED' },
+        where: { workspaceId, status: 'FAILED', archivedAt: null },
         orderBy: { updatedAt: 'desc' },
         take: 3,
         select: postSelect,

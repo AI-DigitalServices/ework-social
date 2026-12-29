@@ -284,7 +284,7 @@ export class PublicApiService {
 
   async listPosts(workspaceId: string, q: Record<string, any>) {
     const limit = cleanLimit(q.limit);
-    const where: any = { workspaceId };
+    const where: any = { workspaceId, archivedAt: null };
     if (q.status) {
       const s = String(q.status).toUpperCase();
       if (!POST_LIST_STATUSES.includes(s)) throw new BadRequestException(`status must be one of: ${POST_LIST_STATUSES.join(', ')}.`);

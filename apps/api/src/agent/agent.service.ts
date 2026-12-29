@@ -149,6 +149,7 @@ export class AgentService {
       orderBy: { createdAt: 'desc' },
       include: {
         tasks: {
+          where: { OR: [{ postId: null }, { post: { archivedAt: null } }] }, // archived drafts leave the review list
           orderBy: { createdAt: 'desc' },
           include: { post: { select: { id: true, status: true, scheduledAt: true } } },
         },
@@ -207,6 +208,7 @@ export class AgentService {
       data: {
         status: 'SCHEDULED',
         scheduledAt,
+        archivedAt: null, // approving from an old tab brings the post back, so it is never scheduled while hidden
         ...(dto.content?.trim() ? { content: dto.content.trim() } : {}),
         ...(Array.isArray(dto.mediaUrls) ? { mediaUrls: dto.mediaUrls } : {}),
       },

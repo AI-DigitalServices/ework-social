@@ -175,6 +175,7 @@ model Post {
   status          PostStatus    @default(DRAFT)
   scheduledAt     DateTime?
   publishedAt     DateTime?
+  archivedAt      DateTime? // hidden from working lists, kept for history and reuse
   errorMessage    String?
   externalId      String?
 

@@ -35,3 +35,19 @@ export async function getSocialAccountsAction(workspaceId: string) {
   const res = await api.get(`/social/accounts?workspaceId=${workspaceId}`);
   return res.data;
 }
+
+export async function getArchivedPostsAction(workspaceId: string): Promise<any[]> {
+  const res = await api.get(`/scheduler/posts?workspaceId=${workspaceId}&archived=1`);
+  // Only trust rows that really are archived (an older API ignores the parameter).
+  return (res.data || []).filter((p: any) => p.archivedAt);
+}
+
+export async function archivePostsAction(workspaceId: string, ids: string[]): Promise<{ archived: number; unscheduled: number; skipped: number }> {
+  const res = await api.post('/scheduler/posts/archive', { workspaceId, ids });
+  return res.data;
+}
+
+export async function unarchivePostsAction(workspaceId: string, ids: string[]): Promise<{ restored: number }> {
+  const res = await api.post('/scheduler/posts/unarchive', { workspaceId, ids });
+  return res.data;
+}
