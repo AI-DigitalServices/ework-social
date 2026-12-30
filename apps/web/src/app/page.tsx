@@ -1,6 +1,7 @@
 'use client';
 import { Calendar, Users, BarChart3, MessageSquareReply, CreditCard, Globe, Zap, Shield, CheckCircle, ArrowRight, Star, Sparkles, Brain, ImagePlus, Workflow } from 'lucide-react';
 import PlatformIcon from '@/components/ui/PlatformIcon';
+import { CookieSettingsLink } from '@/components/consent/CookieConsent';
 import { useState } from 'react';
 import { joinWaitlistAction, getWaitlistCountAction } from '@/actions/waitlist.actions';
 
@@ -819,6 +820,7 @@ export default function LandingPage() {
               <div style={{ display: 'flex', flexDirection: 'column' as const, gap: 10 }}>
                 <a href="/privacy" style={{ color: 'var(--h-t3)', fontSize: 13.5, textDecoration: 'none' }}>Privacy Policy</a>
                 <a href="/terms" style={{ color: 'var(--h-t3)', fontSize: 13.5, textDecoration: 'none' }}>Terms of Service</a>
+                <CookieSettingsLink style={{ color: 'var(--h-t3)', fontSize: 13.5, textAlign: 'left' }} />
                 <a href="/login" style={{ color: 'var(--h-t3)', fontSize: 13.5, textDecoration: 'none' }}>Sign In</a>
               </div>
             </div>

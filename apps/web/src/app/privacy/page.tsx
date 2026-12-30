@@ -1,3 +1,29 @@
+import { CookieSettingsLink } from '@/components/consent/CookieConsent';
+
+const PERMISSIONS: [string, string, string][] = [
+  ['Facebook and Instagram', 'public_profile, pages_show_list, pages_read_engagement, pages_read_user_content, pages_manage_posts, pages_manage_engagement, pages_manage_metadata, pages_messaging, business_management, instagram_basic, instagram_content_publish, instagram_manage_messages', 'to list your Pages and Instagram accounts, publish your posts, and show and answer comments and messages.'],
+  ['LinkedIn profile', 'openid, profile, email, w_member_social', 'to identify your profile and publish your posts.'],
+  ['LinkedIn Company Pages', 'w_organization_social, r_organization_social, rw_organization_admin', 'to list the Pages you manage, and publish to and read activity on them.'],
+  ['X (Twitter)', 'tweet.read, tweet.write, users.read, offline.access', 'to identify your account, publish posts and replies, read mentions, and stay connected.'],
+  ['TikTok', 'user.info.basic, video.publish, video.upload', 'to identify your account and publish your videos.'],
+  ['Threads', 'threads_basic, threads_content_publish', 'to identify your account and publish your posts.'],
+  ['YouTube', 'userinfo.profile, userinfo.email, youtube.readonly, youtube.upload', 'to identify your channel and upload your videos.'],
+  ['Google Business Profile', 'business.manage', 'to list your locations and publish posts to the ones you choose.'],
+  ['Bluesky', 'your handle and an app password', 'to publish your posts. Bluesky lets you create an app password and remove it at any time, so we never need your main password.'],
+];
+
+const PROVIDERS: [string, string][] = [
+  ['Hosting and storage', 'Vercel (website and app), Railway (application servers), Supabase (database and media files)'],
+  ['AI features', 'Anthropic (writing, reply suggestions and the AI Agent), OpenAI and Google Gemini (images and search), Voyage AI (search across your saved brand notes)'],
+  ['Payments', 'Paystack, PayPal and Lemon Squeezy, depending on your currency'],
+  ['Email', 'Resend'],
+  ['Mobile notifications', 'Expo'],
+  ['Error monitoring', 'Sentry'],
+  ['Analytics', 'Google Analytics and Tag Manager, PostHog, Microsoft Clarity'],
+  ['Partner referrals', 'Tolt'],
+  ['Sign-in', 'Google, if you choose Google Sign-In'],
+];
+
 export default function PrivacyPage() {
   const sectionStyle = { color: '#6B8299', fontSize: 15, lineHeight: 1.8 } as const;
   const h2Style = { fontFamily: 'Libre Baskerville, serif', fontSize: 20, fontWeight: 700, color: '#F0F6FF', marginBottom: 12 } as const;
@@ -7,7 +33,7 @@ export default function PrivacyPage() {
   const stringSections = [
     {
       title: '1. Information We Collect',
-      content: `We collect information you provide directly to us when you create an account, including your name, email address, and agency/workspace name. We also collect information about your use of our services, including social media accounts you connect, posts you schedule, and clients you manage through our CRM.`
+      content: `We collect information you provide directly to us when you create an account, including your name, email address, and agency/workspace name. We also collect information about your use of our services, including the social media accounts you connect, the posts and media you create, the contacts you keep in our CRM, and the comments and direct messages that arrive in your Engagement Hub. Payments are handled by our payment providers.`
     },
     {
       title: '2. How We Use Your Information',
@@ -23,15 +49,15 @@ export default function PrivacyPage() {
     },
     {
       title: '5. Data Sharing',
-      content: `We do not sell, trade, or rent your personal information to third parties. We may share your information with trusted service providers who assist us in operating our platform (such as payment processors and email delivery services), subject to strict confidentiality agreements.`
+      content: `We do not sell, trade, or rent your personal information to third parties. We share information with the service providers that help us run the platform. They are listed in section 15, with what each one does.`
     },
     {
       title: '6. Cookies',
-      content: `We use cookies and similar tracking technologies to track activity on our service and hold certain information. You can instruct your browser to refuse all cookies or to indicate when a cookie is being sent.`
+      content: `We use essential cookies and browser storage to keep you signed in and remember your settings. We also use analytics and marketing tools to understand how our website and app are used and which campaigns or partners bring visitors. These tools are listed in section 15, and we load them only if you accept them in our cookie banner. You can change your choice at any time with the Cookie settings link at the bottom of this page.`
     },
     {
       title: '7. Your Rights',
-      content: `You have the right to access, update, or delete your personal information at any time. You may also request a copy of your data or opt out of marketing communications. To exercise these rights, contact us at privacy@eworksocial.com.`
+      content: `You have the right to access, update, or delete your personal information at any time. You may also request a copy of your data or opt out of marketing communications. To exercise these rights, contact us at privacy@eworksocial.com. If you are in the EU, EEA or UK, see also section 16.`
     },
     {
       title: "8. Children's Privacy",
@@ -53,7 +79,7 @@ export default function PrivacyPage() {
         </a>
 
         <h1 style={{ fontFamily: 'Libre Baskerville, serif', fontSize: 36, fontWeight: 700, color: '#F0F6FF', marginBottom: 8 }}>Privacy Policy</h1>
-        <p style={{ color: '#4A6080', fontSize: 14, marginBottom: 48 }}>Last updated: December 2026</p>
+        <p style={{ color: '#4A6080', fontSize: 14, marginBottom: 48 }}>Last updated: 30 December 2026</p>
 
         {/* Sections 1–9: unchanged from original */}
         {stringSections.map((section, i) => (
@@ -70,10 +96,9 @@ export default function PrivacyPage() {
             eWork Social integrates with Meta&apos;s platforms (Facebook and Instagram) through the Meta Platform API.
             When you connect your Facebook Pages or Instagram Business Accounts, we access data including page posts,
             comments, direct messages, and engagement metrics solely to provide scheduling, publishing, and
-            auto-response services. We request only the permissions necessary to deliver these features, including
-            pages_show_list, pages_read_engagement, pages_manage_posts, instagram_basic, instagram_content_publish,
-            instagram_manage_comments, and instagram_manage_messages. We do not store message or comment content
-            beyond what is required to match keywords and deliver automated responses. Our use of Meta Platform Data
+            auto-response services. The permissions we ask for are
+            listed in section 14. We store the comments and direct messages you receive so that we can show them in your
+            Engagement Hub, suggest replies, send the automatic replies you set up, and link conversations to your contacts. Our use of Meta Platform Data
             is governed by the{' '}
             <a href="https://developers.facebook.com/terms/" target="_blank" rel="noopener noreferrer" style={linkStyle}>
               Meta Platform Terms
@@ -197,16 +222,91 @@ export default function PrivacyPage() {
           </p>
         </div>
 
-        {/* Section 14: Contact Us */}
+        {/* Section 14: permissions per platform — keep in step with the scopes in social.service.ts and twitter-poller.service.ts */}
         <div style={wrapStyle}>
-          <h2 style={h2Style}>14. Contact Us</h2>
+          <h2 style={h2Style}>14. Permissions We Ask For</h2>
+          <p style={{ ...sectionStyle, marginBottom: 12 }}>
+            When you connect an account, the platform shows you what we are asking for, and you decide whether to allow it.
+          </p>
+          <ul style={{ ...sectionStyle, paddingLeft: 24, marginTop: 12, overflowWrap: 'anywhere' }}>
+            {PERMISSIONS.map(([name, scopes, why]) => (
+              <li key={name} style={{ marginBottom: 10 }}>
+                <strong style={{ color: '#C0D0E0' }}>{name}:</strong> {why} <span style={{ color: '#8BA0BC' }}>({scopes})</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Section 15: service providers — update whenever a provider is added or removed */}
+        <div style={wrapStyle}>
+          <h2 style={h2Style}>15. Our Service Providers</h2>
+          <p style={{ ...sectionStyle, marginBottom: 12 }}>
+            These companies process data for us. Which ones apply to you depends on the features you use.
+          </p>
+          <ul style={{ ...sectionStyle, paddingLeft: 24, marginTop: 12 }}>
+            {PROVIDERS.map(([what, who]) => (
+              <li key={what} style={{ marginBottom: 10 }}>
+                <strong style={{ color: '#C0D0E0' }}>{what}:</strong> {who}
+              </li>
+            ))}
+          </ul>
+          <p style={{ ...sectionStyle, marginTop: 12 }}>
+            When you use an AI feature, the text needed for that task is sent to the AI provider. This can include your brief,
+            your posts, your brand notes, or a message you want a reply to. If you add your own AI key, your request goes to
+            that provider under your own account with them. The social platforms you connect also receive the posts and
+            replies you send through us.
+          </p>
+        </div>
+
+        {/* Section 16: EU, EEA and UK — draft for legal review */}
+        <div style={wrapStyle}>
+          <h2 style={h2Style}>16. If You Are in the EU, EEA or UK</h2>
+          <p style={{ ...sectionStyle, marginBottom: 12 }}>
+            <strong style={{ color: '#C0D0E0' }}>Who is responsible:</strong> Jben Logistics (RC: 1940369), Lagos, Nigeria,
+            decides how your account data is used. For the contacts, comments and messages you manage in eWork Social for
+            yourself or your clients, you decide how that data is used and we process it for you.
+          </p>
+          <p style={{ ...sectionStyle, marginBottom: 12 }}>
+            <strong style={{ color: '#C0D0E0' }}>Why we may use your data:</strong> to provide the service you signed up for
+            (our contract with you), to keep it secure and improve it (our legitimate interests), to meet legal duties such as
+            tax records, and with your consent where the law requires it. You can withdraw consent at any time.
+          </p>
+          <p style={{ ...sectionStyle, marginBottom: 12 }}>
+            <strong style={{ color: '#C0D0E0' }}>Where your data goes:</strong> our team is in Nigeria, and some of our providers
+            are in the United States and other countries, so your data may be processed outside the EU, EEA and UK. Email us to
+            ask about the safeguards that apply to these transfers.
+          </p>
+          <p style={{ ...sectionStyle, marginBottom: 12 }}>
+            <strong style={{ color: '#C0D0E0' }}>How long we keep it:</strong> while your account is active. When you delete your
+            account, we delete the data linked to it. Limited records may stay in backups for a short time, or where the law
+            requires us to keep them.
+          </p>
+          <p style={{ ...sectionStyle, marginBottom: 12 }}>
+            <strong style={{ color: '#C0D0E0' }}>Your rights:</strong> you can ask us for a copy of your data, to correct or delete
+            it, to limit how we use it, to object to its use, or to send it to you or another provider in a common format. Email
+            privacy@eworksocial.com and we will reply within one month. You can also complain to the data protection authority
+            where you live.
+          </p>
+          <p style={{ ...sectionStyle, marginBottom: 12 }}>
+            <strong style={{ color: '#C0D0E0' }}>AI and decisions:</strong> AI drafts posts and suggests replies. We do not use it
+            to make decisions about you that have legal or similarly serious effects.
+          </p>
+          <p style={sectionStyle}>
+            <strong style={{ color: '#C0D0E0' }}>Business customers:</strong> if you need a data processing agreement (DPA), email
+            privacy@eworksocial.com before you add your clients&apos; data.
+          </p>
+        </div>
+
+        {/* Section 17: Contact Us */}
+        <div style={wrapStyle}>
+          <h2 style={h2Style}>17. Contact Us</h2>
           <p style={sectionStyle}>
             If you have any questions about this Privacy Policy, please contact us at privacy@eworksocial.com or visit our website at eworksocial.com.
           </p>
         </div>
 
         <div style={{ borderTop: '1px solid #1A2840', paddingTop: 32, marginTop: 48, textAlign: 'center' }}>
-          <p style={{ color: '#2A3A52', fontSize: 13 }}>© 2026 eWork Social · A product of Jben Logistics (RC: 1940369) · Lagos, Nigeria · <a href="/terms">Terms of Service</a> · <a href="/">Home</a></p>
+          <p style={{ color: '#2A3A52', fontSize: 13 }}>© 2026 eWork Social · A product of Jben Logistics (RC: 1940369) · Lagos, Nigeria · <a href="/terms">Terms of Service</a> · <CookieSettingsLink style={{ color: '#3B82F6', fontSize: 13, textDecoration: 'underline' }} /> · <a href="/">Home</a></p>
         </div>
       </div>
     </div>
