@@ -34,7 +34,7 @@ const getPlans = (currency: Currency, rates: FxRates) => [
     period: '7 days',
     planCode: null,
     color: 'border-slate-200',
-    features: ['3 social accounts', 'Facebook + Instagram only', '50 posts/month', '1 workspace', '1 team member', '7-day analytics'],
+    features: ['Growth plan features for 7 days', '30 social accounts', '2,000 posts', '1 workspace', '5 team members', '3 AI Agent runs'],
   },
   {
     name: 'Starter',
@@ -45,7 +45,7 @@ const getPlans = (currency: Currency, rates: FxRates) => [
     color: 'border-blue-200',
     badge: 'Most Popular',
     badgeColor: 'bg-blue-600',
-    features: ['10 social accounts', '4 platforms', '200 posts/month', 'Basic CRM', 'Remove watermark', '30-day analytics', 'Basic AI captions'],
+    features: ['10 social accounts', '3 platforms', '200 posts/month', 'Basic CRM', 'Remove watermark', '30-day analytics', 'Basic AI captions'],
   },
   {
     name: 'Growth',
@@ -56,7 +56,7 @@ const getPlans = (currency: Currency, rates: FxRates) => [
     color: 'border-green-200',
     badge: 'Best Value',
     badgeColor: 'bg-green-600',
-    features: ['30 social accounts', '6 platforms', '2,000 posts/month', 'Full CRM + pipeline', '5 team members', 'Bulk scheduling', '6-month analytics', 'Advanced auto-responder'],
+    features: ['30 social accounts', '6 platforms', '2,000 posts/month', 'Full CRM + pipeline', '5 team members', 'Per-platform editor', '6-month analytics', 'Advanced auto-responder'],
   },
   {
     name: 'Agency Pro',
@@ -67,7 +67,7 @@ const getPlans = (currency: Currency, rates: FxRates) => [
     color: 'border-purple-200',
     badge: 'For Agencies',
     badgeColor: 'bg-purple-600',
-    features: ['100 social accounts', 'All platforms (10+)', '10,000 posts/month', 'Unlimited clients', '15 team members', 'White-label dashboard', '12-month analytics', 'Full rules engine', 'API access', 'Priority support'],
+    features: ['100 social accounts', 'All 9 platforms', '10,000 posts/month', 'Unlimited clients', '15 team members', 'White-label dashboard', '12-month analytics', 'Full rules engine', 'API access', 'Priority support'],
   },
 ];
 
@@ -233,7 +233,7 @@ export default function PlanTab() {
           <Zap className="w-5 h-5 text-yellow-600 shrink-0" />
           <div>
             <p className="font-semibold text-yellow-800">You're on the Free Trial</p>
-            <p className="text-yellow-600 text-sm">Upgrade to keep access after your trial ends</p>
+            <p className="text-yellow-600 text-sm">You have Growth plan features until your trial ends. Upgrade to keep posting after that.</p>
           </div>
         </div>
       )}

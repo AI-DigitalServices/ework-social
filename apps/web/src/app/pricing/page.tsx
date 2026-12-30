@@ -6,59 +6,59 @@ import EnterpriseLeadForm from '@/components/marketing/EnterpriseLeadForm';
 export const metadata: Metadata = {
   title: 'Plans & Pricing — eWork Social',
   description:
-    'Compare eWork Social plans — from Free to Agency Pro — and explore Enterprise: custom software or a fully managed, done-for-you social media service.',
+    'Compare eWork Social plans — from the free trial to Agency Pro — and explore Enterprise: custom software or a fully managed, done-for-you social media service.',
 };
 
-const TIERS = ['Free', 'Starter', 'Growth', 'Agency Pro', 'Enterprise'];
-const PRICES = ['$0', '$5/mo', '$12/mo', '$29/mo', 'Custom'];
+const TIERS = ['Free trial', 'Starter', 'Growth', 'Agency Pro', 'Enterprise'];
+const PRICES = ['$0 for 7 days', '$5/mo', '$12/mo', '$29/mo', 'Custom'];
 
 // ✓ = included, — = not included. Strings render as-is.
 const MATRIX: { group: string; rows: { label: string; vals: string[] }[] }[] = [
   {
     group: 'Core',
     rows: [
-      { label: 'Social accounts', vals: ['5', '10', '30', '100', 'Custom'] },
-      { label: 'Posts / month', vals: ['50', '200', '2,000', 'Unlimited', 'Unlimited'] },
-      { label: 'Team members', vals: ['1', '1', '5', '15', 'Unlimited'] },
-      { label: 'Clients (CRM)', vals: ['5', '25', 'Unlimited', 'Unlimited', 'Unlimited'] },
-      { label: 'Analytics history', vals: ['7 days', '30 days', '180 days', '365 days', 'Custom'] },
+      { label: 'Social accounts', vals: ['30', '10', '30', '100', 'Custom'] },
+      { label: 'Posts / month', vals: ['2,000', '200', '2,000', '10,000', 'Unlimited'] },
+      { label: 'Team members', vals: ['5', '1', '5', '15', 'Unlimited'] },
+      { label: 'Clients (CRM)', vals: ['Unlimited', '25', 'Unlimited', 'Unlimited', 'Unlimited'] },
+      { label: 'Analytics history', vals: ['180 days', '30 days', '180 days', '365 days', 'Custom'] },
     ],
   },
   {
     group: 'Publishing',
     rows: [
-      { label: 'Platforms', vals: ['FB, IG', 'FB, IG, LI', '+ X, TikTok', 'All 8', 'All 8'] },
-      { label: 'Bulk scheduling', vals: ['—', '—', '✓', '✓', '✓'] },
-      { label: 'Per-platform editor', vals: ['—', '—', '✓', '✓', '✓'] },
-      { label: 'No watermark', vals: ['—', '✓', '✓', '✓', '✓'] },
+      { label: 'Platforms', vals: ['Same as Growth', 'FB, IG, LI', '+ X, TikTok, Google Business', 'All 9', 'All 9'] },
+      { label: 'Post to several accounts at once', vals: ['✓', '✓', '✓', '✓', '✓'] },
+      { label: 'Per-platform editor', vals: ['✓', '—', '✓', '✓', '✓'] },
+      { label: 'No watermark', vals: ['✓', '✓', '✓', '✓', '✓'] },
     ],
   },
   {
     group: 'AI OS',
     rows: [
-      { label: 'AI captions / month', vals: ['3', '20', '100', 'Unlimited', 'Unlimited'] },
-      { label: 'AI hashtags & rewrite', vals: ['—', '—', '✓', '✓', '✓'] },
-      { label: 'AI CRM insights', vals: ['—', '—', '✓', '✓', '✓'] },
-      { label: 'AI Agent runs / month', vals: ['—', '—', '20, or unlimited with your own Claude key', '100, or unlimited with your own Claude key', 'Unlimited'] },
-      { label: 'Autopilot (scheduled auto-runs)', vals: ['—', '—', 'Weekly', 'Daily or weekly', 'Daily or weekly'] },
-      { label: 'AI image generation / month', vals: ['—', '—', '50', '500', 'Custom'] },
-      { label: 'Bring your own AI key (BYOK)', vals: ['—', '—', '✓', '✓', '✓'] },
+      { label: 'AI captions / month', vals: ['100', '20', '100', 'Unlimited', 'Unlimited'] },
+      { label: 'AI hashtags & rewrite', vals: ['✓', '—', '✓', '✓', '✓'] },
+      { label: 'AI CRM insights', vals: ['✓', '—', '✓', '✓', '✓'] },
+      { label: 'AI Agent runs / month', vals: ['3 in total', '—', '20, or unlimited with your own Claude key', '100, or unlimited with your own Claude key', 'Unlimited'] },
+      { label: 'Autopilot (scheduled auto-runs)', vals: ['Weekly', '—', 'Weekly', 'Daily or weekly', 'Daily or weekly'] },
+      { label: 'AI image generation / month', vals: ['50', '—', '50', '500', 'Custom'] },
+      { label: 'Bring your own AI key (BYOK)', vals: ['✓', '—', '✓', '✓', '✓'] },
     ],
   },
   {
     group: 'Engagement & Automation',
     rows: [
       { label: 'Engagement Hub inbox', vals: ['✓', '✓', '✓', '✓', '✓'] },
-      { label: 'Auto-responder', vals: ['—', 'Comments', 'Comments + DMs', 'Full', 'Full'] },
-      { label: 'Outbound webhooks (Zapier/Make/n8n)', vals: ['—', '—', '✓', '✓', '✓'] },
+      { label: 'Auto-responder', vals: ['Comments + DMs', 'Comments', 'Comments + DMs', 'Full', 'Full'] },
+      { label: 'Outbound webhooks (Zapier/Make/n8n)', vals: ['✓', '—', '✓', '✓', '✓'] },
       { label: 'API access', vals: ['—', '—', '—', '✓', '✓'] },
-      { label: 'Website lead capture (forms to CRM)', vals: ['—', '—', '✓', '✓', '✓'] },
+      { label: 'Website lead capture (forms to CRM)', vals: ['✓', '—', '✓', '✓', '✓'] },
     ],
   },
   {
     group: 'Agency & Enterprise',
     rows: [
-      { label: 'Client approval portal', vals: ['—', '—', '✓', '✓', '✓'] },
+      { label: 'Client approval portal', vals: ['✓', '—', '✓', '✓', '✓'] },
       { label: 'White-label dashboard', vals: ['—', '—', '—', '✓', '✓'] },
       { label: 'SSO & dedicated support', vals: ['—', '—', '—', '—', '✓'] },
       { label: 'Custom limits & features', vals: ['—', '—', '—', 'Some', 'Fully custom'] },
