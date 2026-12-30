@@ -84,7 +84,6 @@ export default function PlanUsageMeter({ lifetime = false }: { lifetime?: boolea
       <div className="pt-2 border-t border-slate-100 flex flex-wrap gap-2">
         {[
           { key: 'perPlatformEditorEnabled', label: 'Per-platform editor' },
-          { key: 'bulkSchedulingEnabled',    label: 'Bulk scheduling' },
           { key: 'whiteLabelEnabled',        label: 'White-label' },
           { key: 'twitterEnabled',           label: 'Twitter/X' },
         ].map(({ key, label }) => (

@@ -122,10 +122,10 @@ export default function LandingPage() {
   }, []);
 
   const plans = [
-    { name: 'Free Trial', price: '0', isFree: true, period: '7 days', popular: false, features: ['5 social accounts', '50 posts/month', '1 workspace', 'Basic CRM', 'Watermark on posts'], cta: 'Start free' },
+    { name: 'Free Trial', price: '0', isFree: true, period: '7 days', popular: false, features: ['Growth plan features', '30 social accounts', '2,000 posts', '1 workspace', '3 AI Agent runs'], cta: 'Start free' },
     { name: 'Starter', priceKey: 'starter' as const, period: '/month', popular: false, features: ['10 social accounts', '200 posts/month', 'CRM & pipeline', '30-day analytics', '20 AI captions/month', '25 AI replies/month', 'No watermark'], cta: 'Get Starter' },
-    { name: 'Growth', priceKey: 'growth' as const, period: '/month', popular: true, features: ['30 social accounts', '2,000 posts/month', '5 team members', 'Client Approval Portal', 'Twitter/X access', 'Bulk scheduling', '100 AI captions/month', 'AI CRM Insights'], cta: 'Get Growth' },
-    { name: 'Agency Pro', priceKey: 'pro' as const, period: '/month', popular: false, features: ['100 social accounts', 'Unlimited posts', '15 team members', 'Unlimited AI captions', 'AI Agent: 100 runs a month (unlimited with your own Claude key)', 'White-label dashboard', 'Full API access', 'Full auto-responder'], cta: 'Get Agency Pro' },
+    { name: 'Growth', priceKey: 'growth' as const, period: '/month', popular: true, features: ['30 social accounts', '2,000 posts/month', '5 team members', 'Client Approval Portal', 'Twitter/X access', 'Per-platform editor', '100 AI captions/month', 'AI CRM Insights'], cta: 'Get Growth' },
+    { name: 'Agency Pro', priceKey: 'pro' as const, period: '/month', popular: false, features: ['100 social accounts', '10,000 posts/month', '15 team members', 'Unlimited AI captions', 'AI Agent: 100 runs a month (unlimited with your own Claude key)', 'White-label dashboard', 'Full API access', 'Full auto-responder'], cta: 'Get Agency Pro' },
   ];
 
   return (
@@ -588,7 +588,7 @@ export default function LandingPage() {
               },
               {
                 q: "How does the 7-day free trial work?",
-                a: "You get Growth plan features for 7 days, with trial limits (such as 1 workspace) — no credit card required. After 7 days, you choose a plan or stay on the free tier with limited features.",
+                a: "You get Growth plan features for 7 days, in 1 workspace with 3 AI Agent runs — no credit card required. After 7 days, choose a plan to keep posting. Until you do, your workspace is view-only.",
               },
               {
                 q: "Can I invite my team members?",

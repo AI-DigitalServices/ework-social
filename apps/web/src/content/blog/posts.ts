@@ -294,7 +294,7 @@ const allPosts: BlogPost[] = [
 
 <p>eWork Social is built specifically for this. Nigerian pricing in Naira, Paystack billing, and a platform designed from the ground up for the way African agencies actually work.</p>
 
-<p><a href="https://app.eworksocial.com/register">Start your free 14-day trial today</a> — connect all your platforms in under 10 minutes and experience the difference a purpose-built African social media management tool makes. Founding member spots are still open at the locked-in rate of ₦15,000 per month.</p>
+<p><a href="https://app.eworksocial.com/register">Start your free 7-day trial today</a> — connect all your platforms in under 10 minutes and experience the difference a purpose-built African social media management tool makes. Founding member spots are still open at the locked-in rate of ₦15,000 per month.</p>
     `,
   },
   {
@@ -946,7 +946,7 @@ const allPosts: BlogPost[] = [
 <p>We opened with the problem every social media manager knows — five browser tabs, separate logins for each client, a content calendar living in a spreadsheet. We showed how client workspaces keep each brand fully isolated while you switch between them in one click. If you manage more than one account, start here. <a href="https://youtu.be/GKkcBc5ZhPw" target="_blank" rel="noopener noreferrer">Watch the walkthrough →</a></p>
 
 <h2>Segment 2: Scheduling across 8 platforms</h2>
-<p>Next we demonstrated scheduling and publishing to Instagram, Facebook, LinkedIn, TikTok, YouTube, X, Threads, and Bluesky — from a single composer, with a calendar view and bulk scheduling. One post, every platform, adapted per network.</p>
+<p>Next we demonstrated scheduling and publishing to Instagram, Facebook, LinkedIn, TikTok, YouTube, X, Threads, and Bluesky — from a single composer, with a calendar view. One post, every platform, adapted per network.</p>
 
 <h2>Segment 3: The Engagement Hub</h2>
 <p>We showed how every DM and comment across platforms lands in one unified inbox, with an auto-responder that replies by keyword and updates your CRM automatically — so no message slips through and no lead goes cold.</p>
@@ -1328,9 +1328,9 @@ const allPosts: BlogPost[] = [
     coverImage: "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?w=1200&q=80",
     related: ["when-to-upgrade-social-media-management-tool-5-signs", "how-to-white-label-client-approvals-social-media-agency", "send-website-contact-form-leads-to-crm-automatically", "manage-multiple-social-media-clients-one-dashboard"],
     faq: [
-      { q: "Is there a free trial?", a: "Yes. The free trial lasts 7 days and does not need a card. It includes 5 social accounts, 50 posts a month, 1 workspace and a basic CRM, with a watermark on posts." },
+      { q: "Is there a free trial?", a: "Yes. The free trial lasts 7 days and does not need a card. It gives you Growth plan features in 1 workspace, with 30 social accounts, 2,000 posts and 3 AI Agent runs." },
       { q: "Which plan is best for a solo social media manager?", a: "Starter suits one person with a handful of clients. Move to Growth when you need the client approval portal, more accounts or team members." },
-      { q: "Which plan do I need for white-label branding and API access?", a: "Agency Pro includes your own logo on client approvals, full API access and unlimited posts." },
+      { q: "Which plan do I need for white-label branding and API access?", a: "Agency Pro includes your own logo on client approvals, full API access and 10,000 posts a month." },
       { q: "Where can I see current prices and limits?", a: "The pricing page always shows the latest figures. The numbers in this article follow the pricing page at the time of writing." },
     ],
     content: `
@@ -1338,20 +1338,20 @@ const allPosts: BlogPost[] = [
 
 <h2>At a glance</h2>
 <ul>
-  <li><strong>Free trial (7 days):</strong> 5 social accounts, 50 posts a month, 1 workspace, basic CRM, watermark on posts.</li>
+  <li><strong>Free trial (7 days):</strong> Growth plan features in 1 workspace, with 30 social accounts, 2,000 posts and 3 AI Agent runs.</li>
   <li><strong>Starter:</strong> 10 social accounts, 200 posts a month, CRM and pipeline, 30-day analytics, 20 AI captions and 25 AI replies a month, no watermark.</li>
-  <li><strong>Growth:</strong> 30 social accounts, 2,000 posts a month, 5 team members, client approval portal, Twitter/X access, bulk scheduling, 100 AI captions a month, AI CRM insights and website lead capture.</li>
-  <li><strong>Agency Pro:</strong> 100 social accounts, unlimited posts, 15 team members, unlimited AI captions, 100 AI Agent runs a month (unlimited with your own Claude key), white-label branding, full API access and full auto-responder.</li>
+  <li><strong>Growth:</strong> 30 social accounts, 2,000 posts a month, 5 team members, client approval portal, Twitter/X access, a per-platform editor, 100 AI captions a month, AI CRM insights and website lead capture.</li>
+  <li><strong>Agency Pro:</strong> 100 social accounts, 10,000 posts a month, 15 team members, unlimited AI captions, 100 AI Agent runs a month (unlimited with your own Claude key), white-label branding, full API access and full auto-responder.</li>
 </ul>
 
 <h2>Starter: for the solo manager</h2>
 <p>If you manage a few brands yourself and mainly need to schedule posts without a watermark, Starter covers it. You get a CRM and pipeline to keep client details together, and 30 days of analytics to show results. If you are still learning how to organise clients, our guide to <a href="/blog/manage-multiple-social-media-clients-one-dashboard">managing multiple clients from one dashboard</a> is a good start.</p>
 
 <h2>Growth: for the growing agency</h2>
-<p>Growth is where agency workflows begin. The client approval portal replaces WhatsApp screenshots, you can invite up to 5 team members, and bulk scheduling saves hours each week. Website lead capture, covered in <a href="/blog/send-website-contact-form-leads-to-crm-automatically">this setup guide</a>, is also included from this plan up.</p>
+<p>Growth is where agency workflows begin. The client approval portal replaces WhatsApp screenshots, you can invite up to 5 team members, and the per-platform editor lets you adapt one post for every channel. Website lead capture, covered in <a href="/blog/send-website-contact-form-leads-to-crm-automatically">this setup guide</a>, is also included from this plan up.</p>
 
 <h2>Agency Pro: for agencies that sell the service as their own</h2>
-<p>Agency Pro adds the pieces that make the platform feel like yours: your logo and name on client approvals (see <a href="/blog/how-to-white-label-client-approvals-social-media-agency">the white-label guide</a>), full API access, unlimited posts, unlimited AI captions and 100 AI Agent runs a month (unlimited with your own Claude key). It also raises the ceiling to 100 social accounts and 15 team members.</p>
+<p>Agency Pro adds the pieces that make the platform feel like yours: your logo and name on client approvals (see <a href="/blog/how-to-white-label-client-approvals-social-media-agency">the white-label guide</a>), full API access, 10,000 posts a month, unlimited AI captions and 100 AI Agent runs a month (unlimited with your own Claude key). It also raises the ceiling to 100 social accounts and 15 team members.</p>
 
 <h2>A simple way to decide</h2>
 <ol>
@@ -1384,7 +1384,7 @@ const allPosts: BlogPost[] = [
 <p><strong>Short answer:</strong> You have outgrown your plan when you keep hitting a limit, work around a missing feature by hand, or your clients expect something your plan cannot give you. These five signs are the most common, and each points to a specific upgrade.</p>
 
 <h2>1. You keep running into your monthly post limit</h2>
-<p>Starter includes 200 posts a month and Growth includes 2,000. If you are scheduling for several clients across multiple platforms, you can reach 200 faster than you expect. Moving to Growth removes that worry, and Agency Pro has unlimited posts.</p>
+<p>Starter includes 200 posts a month and Growth includes 2,000. If you are scheduling for several clients across multiple platforms, you can reach 200 faster than you expect. Moving to Growth removes that worry, and Agency Pro includes 10,000.</p>
 
 <h2>2. You need more connected accounts</h2>
 <p>Starter supports 10 social accounts, Growth 30 and Agency Pro 100. Each client often has three or four platforms, so ten accounts can mean only three clients. If you are turning clients away or leaving accounts unconnected, it is time. See <a href="/blog/how-to-connect-instagram-facebook-linkedin-tiktok-youtube-one-tool">how to connect all your platforms in one tool</a>.</p>
